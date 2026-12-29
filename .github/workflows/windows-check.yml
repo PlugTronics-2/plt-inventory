@@ -1,0 +1,38 @@
+name: Windows check
+on:
+  push:
+    paths: ['download/*.exe', '.github/workflows/windows-check.yml']
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $src = Get-ChildItem download/*.exe | Sort-Object { [version]($_.BaseName -replace '.*-','') } | Select-Object -Last 1
+          $dir = "$env:RUNNER_TEMP\PLT app"; New-Item -ItemType Directory $dir | Out-Null
+          $exe = "$dir\PLT-Inventory.exe"; Copy-Item $src $exe
+          function Ok($name, $cond) { if ($cond) { "ok   $name" } else { throw "FAILED $name" } }
+          $p = Start-Process $exe selftest -Wait -PassThru; Ok 'self test' ($p.ExitCode -eq 0)
+          Start-Process $exe '--no-open --this-pc-only --port 18090'
+          $u = 'http://localhost:18090'
+          function Up { foreach ($i in 1..60) { try { Invoke-RestMethod "$u/api/state" | Out-Null; return } catch { Start-Sleep -Milliseconds 500 } }; throw 'never answered' }
+          Up
+          Invoke-RestMethod "$u/api/setup" -Method Post -Body '{"password":"windows-check"}' -SessionVariable s | Out-Null
+          Invoke-RestMethod "$u/api/parts/test1" -Method Put -Body '{"name":"TEST","qty":10}' -WebSession $s | Out-Null
+          Invoke-RestMethod "$u/api/parts/test1/adjust" -Method Post -Body '{"delta":-3}' -WebSession $s | Out-Null
+          Ok 'counts' ((Invoke-RestMethod "$u/api/parts/test1" -WebSession $s).qty -eq 7)
+          Ok 'page' ((Invoke-WebRequest "$u/" -WebSession $s).Content.Length -gt 200000)
+          $a = Invoke-RestMethod "$u/api/update" -WebSession $s; "version $($a.version)"
+          Ok 'version matches file name' ($src.BaseName.EndsWith("-$($a.version)"))
+          Invoke-RestMethod "$u/api/update/file" -Method Post -InFile $exe -ContentType 'application/octet-stream' -WebSession $s | Out-Null
+          $b = $null; foreach ($i in 1..40) { Start-Sleep -Milliseconds 500; try { $b = Invoke-RestMethod "$u/api/update" -WebSession $s; if ($b.boot -ne $a.boot) { break } } catch {} }
+          Ok 'swapped itself and restarted' ($b.boot -and $b.boot -ne $a.boot)
+          Ok 'data and sign-in kept' ((Invoke-RestMethod "$u/api/parts/test1" -WebSession $s).qty -eq 7)
+          Start-Sleep 4; Ok 'old program tidied up' (-not (Test-Path "$exe.old"))
+          Get-ChildItem $dir -Recurse -File | Select-Object -ExpandProperty Name
+          Invoke-RestMethod "$u/api/quit" -Method Post -WebSession $s | Out-Null
