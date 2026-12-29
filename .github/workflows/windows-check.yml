@@ -29,7 +29,7 @@ jobs:
           Ok 'page' ((Invoke-WebRequest "$u/" -WebSession $s).Content.Length -gt 200000)
           $a = Invoke-RestMethod "$u/api/update" -WebSession $s; "version $($a.version)"
           Ok 'version matches file name' ($src.BaseName.EndsWith("-$($a.version)"))
-          Invoke-RestMethod "$u/api/update/file" -Method Post -InFile $exe -ContentType 'application/octet-stream' -WebSession $s | Out-Null
+          Invoke-RestMethod "$u/api/update/file" -Method Post -InFile $src.FullName -ContentType 'application/octet-stream' -WebSession $s | Out-Null
           $b = $null; foreach ($i in 1..40) { Start-Sleep -Milliseconds 500; try { $b = Invoke-RestMethod "$u/api/update" -WebSession $s; if ($b.boot -ne $a.boot) { break } } catch {} }
           Ok 'swapped itself and restarted' ($b.boot -and $b.boot -ne $a.boot)
           Ok 'data and sign-in kept' ((Invoke-RestMethod "$u/api/parts/test1" -WebSession $s).qty -eq 7)
