@@ -1,0 +1,6 @@
+{
+ "version": "1.8",
+ "url": "PLT-Inventory-1.8.exe",
+ "sha256": "190065ff98d14b6ebfd9f3cdc332ebe80fd46f633523b369f2149f74fcbd3d33",
+ "notes": "Safer counts, self-updating, and 24 fixes."
+}
