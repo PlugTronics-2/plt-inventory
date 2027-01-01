@@ -141,6 +141,13 @@ win.step("far", -1); ok("takes one out there", wait(lambda: api("GET", "/api/par
 api("POST", "/api/parts/far/adjust", {"delta": 5}, URL2); ok("sees a change there live", wait(lambda: eng.parts["far"]["qty"] == 34))
 d = win.places()[0]; win.visit({**d, "fp": "0" * 64}); ok("another PC in its place is refused", wait(lambda: "Another PC answers" in win.toastl.text()), win.toastl.text())
 win.go_home(); ok("and back home", wait(lambda: not eng.away and len(eng.parts) == 9 and "Live" in win.livel.text()), win.livel.text())
+# a phone signed in on this PC looks into the other inventory: this PC passes it on (app 2.9, engine 1.11)
+def phone(path):
+    try:
+        return json.loads(urllib.request.urlopen(urllib.request.Request(URL + path, headers={"Cookie": cookies[URL] + "; plt_at=" + d["id"]}), timeout=20).read())
+    except Exception as e:
+        return {"error": str(e)}
+ok("the phone can look into the other inventory", wait(lambda: list(phone("/api/parts").get("parts") or []) == ["far"] and phone("/api/away/me").get("who") == "guest"), (phone("/api/away"), phone("/api/parts")))
 # a request to the other PC, its answer, and the list on this one
 import asks                                                           # noqa: E402
 win.asks.add(dict(to=d["id"], title="Bigger buttons", text="So they work with gloves on.", kind="chg", help=2), win.grab().toImage())
