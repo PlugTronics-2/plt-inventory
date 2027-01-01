@@ -1,10 +1,9 @@
 {
- "version": "1.4",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.4.apk",
- "sha256": "bad35638a29e200ca6770d47db161a6b94d9e689b6925a94b6e4d54cf0ca3d94",
+ "version": "1.5",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.5.apk",
+ "sha256": "6bc9aaaa9289a4eb6eaf03de3187ff81c2c482af133ec7502902edc6fba684be",
  "notes": [
   "Digi-Key labels are read too: the square code on them gives the exact part number, Digi-Key number, count and your PO.",
-  "The square code is found anywhere in the photo, at any angle.",
-  "The button is now called “Add from a label photo”."
+  "The phone shows your own logo once you set one in the PC app (needs the coming PC update)."
  ]
 }
