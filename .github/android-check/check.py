@@ -142,8 +142,8 @@ def main():
         if more:
             tap(more); ok('More page shows the PC and the version', find(has('10.0.2.2:8090'), 10) is not None and find(has('Version '), 3) is not None, texts()); pic('6-more')
         log = adb('logcat', '-d', '-s', 'AndroidRuntime:E', t=120)
-        crash = [l for l in log.splitlines() if PKG in l or 'FATAL' in l]
-        ok('no crash in the log', not crash, '\n'.join(log.splitlines()[-40:]))
+        crash = [l for l in log.splitlines() if PKG in l]  # the test tool's own hiccups are not the app's
+        ok('the app never crashed', not crash and alive(), '\n'.join(crash[:40]))
     finally:
         pc.kill()
 

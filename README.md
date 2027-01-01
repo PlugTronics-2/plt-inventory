@@ -10,4 +10,6 @@ From version 1.8 on, PLT Inventory looks at `download/latest.json` a few times a
 
 **PLT Inventory Qt**, the desktop app that works with this program, looks at `download/qt/latest.json` in the same way. The zips in `download/qt` and the programs in `download` are only the updates, not the whole app.
 
+**Android phone:** [PLT-Inventory.apk](https://github.com/PlugTronics-2/plt-inventory/raw/main/download/android/PLT-Inventory.apk). Open the file on the phone and press **Install**. The app finds the PC on the same Wi-Fi by itself, and it looks at `download/android/latest.json` for newer versions.
+
 Only the program is here. The inventory itself stays on your own PC.
