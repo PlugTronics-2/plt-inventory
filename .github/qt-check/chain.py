@@ -161,11 +161,11 @@ def updates():
 
 def new_pc():
     global T, APP, PY, DRIVE, URL, COOKIE
-    # a PC that never had it: the folder from the full zip, with PLT-Inventory.exe beside the starter
+    # a PC that never had it: the folder from the full zip, with PLT-Inventory.exe in its qt folder
     had = T; T = tempfile.mkdtemp(prefix="plt chain new "); APP = os.path.join(T, "qt", "app"); zipfile.ZipFile(os.path.join(ZIPS, f"PLT-Inventory-Qt-{LAST}.zip")).extractall(APP)
     if WIN:
         shutil.copytree(os.path.join(had, "qt", "python"), os.path.join(T, "qt", "python")); PY = os.path.join(T, "qt", "python", "pythonw.exe")
-    shutil.copy(os.path.join(ENGINES, file), os.path.join(T, "PLT-Inventory.exe")); s.clear(); s.sync(); DRIVE = os.path.join(T, "do.json"); do(); env["PLT_DRIVE"] = DRIVE; del env["PLT_URL"]
+    shutil.copy(os.path.join(ENGINES, file), os.path.join(T, "qt", "PLT-Inventory.exe")); s.clear(); s.sync(); DRIVE = os.path.join(T, "do.json"); do(); env["PLT_DRIVE"] = DRIVE; del env["PLT_URL"]
     if not WIN:
         env["HOME"] = T + "/home"; os.makedirs(T + "/home/Documents")
     subprocess.Popen([PY, "-I", os.path.join(APP, "plt_qt.py")], env=env, cwd=T); c = opened(LAST, seconds=60); ok("first start on a new PC", bool(c) and only(c), (log(), alive()))

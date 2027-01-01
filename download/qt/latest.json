@@ -1,12 +1,14 @@
 {
- "version": "2.5.1",
- "url": "PLT-Inventory-Qt-2.5.1.zip",
- "sha256": "e4d2198fe57f2624561dcb52844446d6a0d0eca0006f1a90576419245b8bd4b1",
+ "version": "2.6",
+ "url": "PLT-Inventory-Qt-2.6.zip",
+ "sha256": "a3e762eb315d1d3b604a8d1782234fef87ab53996f4e54d62bee156e9d85b088",
  "runtime": 1,
  "notes": [
-  "After an update the old window now closes by itself.",
-  "Old windows that stayed open after the last update are closed too.",
-  "No extra box after an update that keeps you from closing the app.",
-  "The app opens where you left it, at the same size."
+  "Your name on your inventory, and on everything you change.",
+  "Let somebody in from their own PC, with limits you set: take out, put in, edit, prices, delete, most pieces at once, which parts.",
+  "Connect to somebody else's inventory and switch between the two at the top of the app.",
+  "Choose which folder holds your parts, move it, or make a new inventory.",
+  "See who changed a part, in the part's own window.",
+  "Lock the app, or let it ask for your password every time."
  ]
 }

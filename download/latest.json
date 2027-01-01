@@ -1,6 +1,6 @@
 {
- "version": "1.8",
- "url": "PLT-Inventory-1.8.exe",
- "sha256": "190065ff98d14b6ebfd9f3cdc332ebe80fd46f633523b369f2149f74fcbd3d33",
- "notes": "Safer counts, self-updating, and 24 fixes."
+ "version": "1.9",
+ "url": "PLT-Inventory-1.9.exe",
+ "sha256": "a824b62049606df8504a86d10f52d2e85fd32fd19c045cacc65c83d006a6b218",
+ "notes": "People with their own limits, and choosing or making a parts folder. Use them from the PLT Inventory Qt app."
 }
