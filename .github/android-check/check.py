@@ -51,6 +51,14 @@ def resumed():
     m = re.search(r'(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*? ([\w.]+/[\w.$]+)', top()); return m[1] if m else ''
 def alive(): return adb('shell', 'pidof', PKG).strip() != ''
 
+def start():
+    # Android holds back a start for some seconds after the Home key, so ask until the app is in front
+    for go in range(5):
+        print('start:', adb('shell', 'am', 'start', '-W', '-n', PKG + '/.MainActivity').strip().replace('\n', ' / ')[:300], flush=True)
+        time.sleep(3)
+        if alive() and resumed().startswith(PKG + '/'): return
+        print('not in front yet:', resumed(), flush=True); time.sleep(4)
+
 def pic(name):
     try:
         from PIL import Image
@@ -84,7 +92,7 @@ def main():
         adb('logcat', '-c')
         out = subprocess.run(['adb', 'install', '-r', apk], capture_output=True, text=True, timeout=180)
         ok('Android installs it', 'Success' in out.stdout, out.stdout + out.stderr)
-        adb('shell', 'am', 'start', '-n', PKG + '/.MainActivity')
+        start()
         n = find(has('Type the password'), 150)
         ok('finds the PC by itself and asks for the password', n is not None, texts()); pic('1-found')
         box = find(lambda n: n['c'] == 'android.widget.EditText' and n['p'] == PKG, 10)
@@ -106,11 +114,7 @@ def main():
         # closed and opened again
         adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); time.sleep(2)
         adb('shell', 'am', 'force-stop', PKG); time.sleep(3)
-        for go in range(3):
-            print('start:', adb('shell', 'am', 'start', '-W', '-n', PKG + '/.MainActivity').strip().replace('\n', ' / ')[:300], flush=True)
-            time.sleep(3)
-            if alive() and resumed().startswith(PKG + '/'): break
-            print('not in front yet:', resumed(), flush=True)
+        start()
         ok('still signed in after closing the app', find(has('AAA-TEST-RES-10K'), 40) is not None and find(has('Type the password'), 1) is None, texts())
         # one part, and the camera for a photo
         row = find(has('BBB-TEST-MCU'), 30)
