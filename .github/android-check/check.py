@@ -207,6 +207,27 @@ def main():
         more = find(exact('More'), 5)
         if more:
             tap(more); ok('More page shows the PC and the version', find(has('10.0.2.2:8090'), 10) is not None and find(has('Version '), 3) is not None, texts()); pic('6-more')
+        # the update: the app fetches the new file itself and hands it to Android's installer, no browser in between
+        try:
+            import hashlib, json, shutil
+            shutil.copy(apk, os.path.join(d, 'new.apk'))
+            json.dump({'version': '99.0', 'url': 'http://10.0.2.2:8091/new.apk', 'sha256': hashlib.sha256(open(apk, 'rb').read()).hexdigest(), 'notes': ['A made-up update.']}, open(os.path.join(d, 'latest.json'), 'w'))
+            front()
+            adb('shell', 'am', 'start', '-n', PKG + '/.MainActivity', '-e', 'updatetest', 'http://10.0.2.2:8091/latest.json')
+            u = find(exact('Update'), 20)
+            ok('the app offers the update', u is not None and find(has('Version 99.0 is ready'), 3) is not None, texts())
+            if u:
+                tap(u); r = ''
+                for _ in range(20):
+                    r = resumed()
+                    if 'packageinstaller' in r: break
+                    time.sleep(1)
+                ok("Update opens Android's installer, not a browser", 'packageinstaller' in r, r + ' ' + str(texts())); pic('9-update')
+                for _ in range(3):
+                    if resumed().startswith(PKG + '/'): break
+                    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(2)
+        except Exception as e:
+            ok("Update opens Android's installer, not a browser", False, repr(e))
         log = adb('logcat', '-d', '-s', 'AndroidRuntime:E', t=120)
         crash = [l for l in log.splitlines() if PKG in l]  # the test tool's own hiccups are not the app's
         ok('the app never crashed', not crash and alive(), '\n'.join(crash[:40]) or 'not running; last log lines: ' + ' / '.join(adb('logcat', '-d', '-t', '40', t=120).splitlines()[-40:]))
