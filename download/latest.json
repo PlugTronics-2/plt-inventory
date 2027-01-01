@@ -1,6 +1,6 @@
 {
- "version": "1.11",
- "url": "PLT-Inventory-1.11.exe",
- "sha256": "9f409225ed38540a8e7a2423358fcd41ba3ba5214f5a45e7edb52209ef55ff0c",
- "notes": "Lets your phone look into an inventory where you are a guest. Use it from the PLT Inventory Qt app."
+ "version": "1.12",
+ "url": "PLT-Inventory-1.12.exe",
+ "sha256": "5e12f0485268d710aa518d7a65095cb5a487d36217b28b7cbd3f23ac978525cc",
+ "notes": "Keeps your own logo with your parts, so every PC and the phone app can show it. Set it in the PLT Inventory Qt app under Settings, Look."
 }

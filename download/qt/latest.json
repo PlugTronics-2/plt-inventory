@@ -1,10 +1,11 @@
 {
- "version": "3.2",
- "url": "PLT-Inventory-Qt-3.2.zip",
- "sha256": "f1357e6dbc285dbbbbba21fe018149e629409212ffccbf0feab53a6561dd3141",
+ "version": "3.3",
+ "url": "PLT-Inventory-Qt-3.3.zip",
+ "sha256": "0dc5f6167f64211abf7e16ad5f78776db51579dad8a206276bdaf2e5de7d2d99",
  "runtime": 1,
  "notes": [
-  "Get the phone app: a code in Settings, under Phone and laptop. Point your Android phone at it to download the app.",
-  "The code for the browser page is still there, right below it."
+  "Your own logo: Settings > Look > Logo. Pick an SVG file and it replaces the Plug Tronics logo at the top and where you sign in.",
+  "The logo is kept with your parts, so your other PCs show it too. The phone app follows with its next update.",
+  "Back to Plug Tronics with one press."
  ]
 }
