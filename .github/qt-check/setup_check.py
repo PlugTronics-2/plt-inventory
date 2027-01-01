@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import winreg
 
@@ -173,7 +174,34 @@ os.startfile(DESK); check("the icon opens it too", wait(lambda: qt(T), 40)); tim
 
 print("== the setup once more, while the app is open")
 os.makedirs(T + r"\qt\data", exist_ok=True); open(T + r"\qt\data\note.txt", "w").write("mine"); open(T + r"\qt\app\old.txt", "w").write("x")
-pids = {p.pid for p in procs()}; n, s = quiet(); print(f"   {s:.1f} s"); check("installs over it", n == 0 and not os.path.exists(T + r"\qt\app\old.txt")); check("closed the open app first", pids and not any(psutil.pid_exists(p) for p in pids), pids)
+pids = {p.pid for p in procs()}; seen, go = {}, [1]
+
+
+def follow():
+    while go:
+        now = {(p.pid, p.info["exe"]) for p in procs()}
+        for p in now | set(seen):
+            a = seen.setdefault(p, [round(time.time() - t0, 1), 0])
+            if p in now:
+                a[1] = round(time.time() - t0, 1)
+        time.sleep(.05)
+
+
+t0 = time.time(); th = threading.Thread(target=follow, daemon=True); th.start(); n, s = quiet(); go.clear(); th.join()
+for (pid, exe), (a, b) in seen.items():
+    print("   ran", pid, os.path.basename(exe), "from", a, "to", b)
+for f in glob.glob(T + r"\qt\*.before"):
+    try:
+        os.remove(f); print("   could be removed now", f)
+    except OSError as e:
+        print("  ", e)
+    for p in psutil.process_iter(["pid", "name"]):
+        try:
+            if any(m.path.lower().endswith(".before") for m in p.memory_maps()):
+                print("   held by", p.info)
+        except (psutil.Error, OSError):
+            pass
+print(f"   {s:.1f} s"); check("installs over it", n == 0 and not os.path.exists(T + r"\qt\app\old.txt")); check("closed the open app first", pids and not any(psutil.pid_exists(p) for p in pids), pids)
 check("nothing left beside it", not glob.glob(T + r"\qt\*.before") and not os.path.exists(T + r"\.new"), glob.glob(T + r"\qt\*") + os.listdir(T)); check("other files are still there", os.path.exists(T + r"\qt\data\note.txt"))
 with winreg.OpenKey(winreg.HKEY_CURRENT_USER, UNIN, 0, winreg.KEY_SET_VALUE) as k:
     winreg.SetValueEx(k, "DisplayVersion", 0, winreg.REG_SZ, "1.0")
