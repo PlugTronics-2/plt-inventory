@@ -21,7 +21,8 @@ from PIL import Image, ImageGrab
 from win32com.propsys import propsys, pscon
 from win32com.shell import shell, shellcon
 
-SETUP, PICS = os.path.abspath(sys.argv[1]), sys.argv[2]
+PICS = sys.argv[2]; SETUP = os.path.join(os.path.expanduser("~"), "Downloads", "PLT-Inventory-Setup.exe")
+os.makedirs(os.path.dirname(SETUP), exist_ok=True); shutil.copyfile(sys.argv[1], SETUP)                    # where a person has it
 ctypes.windll.user32.SetProcessDPIAware(); os.makedirs(PICS, exist_ok=True)
 T = os.path.join(os.environ["LOCALAPPDATA"], "Programs", "PLT Inventory")
 DESK, MENU = (os.path.join(shell.SHGetFolderPath(0, k, None, 0), "PLT Inventory.lnk") for k in (shellcon.CSIDL_DESKTOPDIRECTORY, shellcon.CSIDL_PROGRAMS))

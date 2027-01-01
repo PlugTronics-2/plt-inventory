@@ -3,7 +3,7 @@ on:
   push:
     paths: ['download/qt/*.zip', 'download/setup/**', 'download/qt/latest.json', '.github/qt-check/**', '.github/workflows/windows-check-qt.yml']
 permissions:
-  contents: write
+  contents: read
 jobs:
   run:
     runs-on: windows-latest
@@ -36,20 +36,50 @@ jobs:
           foreach ($port in 18090, 18091) { foreach ($i in 1..60) { try { Invoke-RestMethod "http://localhost:$port/api/state" | Out-Null; break } catch { Start-Sleep -Milliseconds 500 } } }
           $env:PLT_FIND = ''
           & $py -X faulthandler .github/qt-check/check.py $t $zip.FullName http://localhost:18090 http://localhost:18091 (Resolve-Path download).Path "$env:RUNNER_TEMP\shots"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
+  setup:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
       - name: Setup file
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "the screen stays as it is: $_" }
           $zip = Get-ChildItem download/qt/*.zip | Sort-Object { [version]($_.BaseName -replace '.*-','') } | Select-Object -Last 1
           $engine = Get-ChildItem download/*.exe | Sort-Object { [version]($_.BaseName -replace '.*-','') } | Select-Object -Last 1
           $t = "$env:RUNNER_TEMP\made"; New-Item -ItemType Directory $t | Out-Null
+          $dl = "$env:RUNNER_TEMP\dl"; New-Item -ItemType Directory $dl | Out-Null
+          Invoke-WebRequest https://api.nuget.org/v3-flatcontainer/python/3.13.1/python.3.13.1.nupkg -OutFile "$dl\python.nupkg"
+          python -m pip download -q --no-deps --only-binary=:all: --platform win_amd64 --python-version 313 -d $dl PySide6-Essentials==6.8.1 shiboken6==6.8.1 pypdf==7.4.2
           python .github/qt-check/assemble.py "$env:RUNNER_TEMP\dl" "$t\python"
           Expand-Archive $zip "$t\app"
           python .github/qt-check/make_setup.py download/setup/plt-starter.exe "$t\python" "$t\app" $engine.FullName ($engine.BaseName -replace '.*-','') "$env:RUNNER_TEMP\PLT-Inventory-Setup.exe"
           Get-FileHash "$env:RUNNER_TEMP\PLT-Inventory-Setup.exe" | Select-Object -ExpandProperty Hash
-          Get-Process PLT-Inventory, pythonw -ErrorAction SilentlyContinue | Stop-Process -Force
           python -m pip install -q psutil pillow pywin32
           python .github/qt-check/setup_check.py "$env:RUNNER_TEMP\PLT-Inventory-Setup.exe" "$env:RUNNER_TEMP\shots"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: setup
+          path: ${{ runner.temp }}/PLT-Inventory-Setup.exe
+          retention-days: 7
+  release:
+    needs: [run, setup]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: setup
+          path: made
       - name: Release
         shell: pwsh
         env:
@@ -60,15 +90,9 @@ jobs:
           $zip = Get-ChildItem download/qt/*.zip | Sort-Object { [version]($_.BaseName -replace '.*-','') } | Select-Object -Last 1
           $v = $zip.BaseName -replace '.*-',''; $now = (Get-Content download/qt/latest.json -Raw | ConvertFrom-Json).version
           if ($now -ne $v) { "version $v is not announced yet, latest.json says $now"; exit 0 }
-          $exe = "$env:RUNNER_TEMP\PLT-Inventory-Setup.exe"
+          $exe = "made/PLT-Inventory-Setup.exe"
           gh release view "v$v" *> $null
           if ($LASTEXITCODE -eq 0) { gh release upload "v$v" $exe --clobber } else {
             $notes = ((Get-Content download/qt/latest.json -Raw | ConvertFrom-Json).notes | ForEach-Object { "- $_" }) -join "`n"
             gh release create "v$v" $exe --target $env:GITHUB_SHA --latest --title "PLT Inventory $v" --notes "$notes`n`nDownload **PLT-Inventory-Setup.exe** and open it. It is not code-signed, so Windows may warn the first time: choose More info, then Run anyway." }
           exit $LASTEXITCODE
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pictures
-          path: ${{ runner.temp }}/shots
-          retention-days: 7
