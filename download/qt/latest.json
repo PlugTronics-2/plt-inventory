@@ -1,10 +1,14 @@
 {
- "version": "2.4",
- "url": "PLT-Inventory-Qt-2.4.zip",
- "sha256": "d68b2b6abc615623618b61956b1d978c1261086ac5d62fd97959872d8eb174cb",
+ "version": "2.5",
+ "url": "PLT-Inventory-Qt-2.5.zip",
+ "sha256": "a347be47e7c28309b968f6ba2e7a971c790401bafcc902dcee55c3f3d06a5fd4",
  "runtime": 1,
  "notes": [
-  "One-press updates: this button installs new versions by itself.",
-  "Go back to the version before, in case you don't like a new one."
+  "New settings page: everything in one place, with a picture of what you get.",
+  "Six themes, your own colours, corners and text size.",
+  "Show parts as cards, a list or a table, and click what a card shows.",
+  "One alert level for every part that has none of its own.",
+  "Scan a code to open the inventory on your phone.",
+  "Claude, labels, backups and start-up are in there too."
  ]
 }
