@@ -1,14 +1,12 @@
 {
- "version": "2.5",
- "url": "PLT-Inventory-Qt-2.5.zip",
- "sha256": "a347be47e7c28309b968f6ba2e7a971c790401bafcc902dcee55c3f3d06a5fd4",
+ "version": "2.5.1",
+ "url": "PLT-Inventory-Qt-2.5.1.zip",
+ "sha256": "e4d2198fe57f2624561dcb52844446d6a0d0eca0006f1a90576419245b8bd4b1",
  "runtime": 1,
  "notes": [
-  "New settings page: everything in one place, with a picture of what you get.",
-  "Six themes, your own colours, corners and text size.",
-  "Show parts as cards, a list or a table, and click what a card shows.",
-  "One alert level for every part that has none of its own.",
-  "Scan a code to open the inventory on your phone.",
-  "Claude, labels, backups and start-up are in there too."
+  "After an update the old window now closes by itself.",
+  "Old windows that stayed open after the last update are closed too.",
+  "No extra box after an update that keeps you from closing the app.",
+  "The app opens where you left it, at the same size."
  ]
 }
