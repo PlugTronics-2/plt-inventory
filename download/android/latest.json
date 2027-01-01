@@ -1,9 +1,11 @@
 {
- "version": "1.1",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.1.apk",
- "sha256": "6f0503aac847ea6f9fd8f9464ca2f2fc8b2dd1bc0b8dd318a0fd80460633da33",
+ "version": "1.2",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.2.apk",
+ "sha256": "ffd8f5bc99633c2f0c7e2b53cfdd8935e6a73978a40d4b403a9f0bd5aa78015e",
  "notes": [
-  "Add a part from a photo of its Mouser label: Scan, then “Add from a Mouser label”, or the button at the top of Add a part.",
-  "A part you already have gets the label's count put in. A part from an order is ticked off as arrived."
+  "A label photo now fills every box: category, value, package, bin and count.",
+  "The bars give the exact part number and count. Claude reads the rest from the same photo.",
+  "Needs your own Claude key once, under More. Without a key it works as before.",
+  "If the bars cannot be read, Claude reads the printed text, so other shops' labels work too."
  ]
 }
