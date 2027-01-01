@@ -116,6 +116,9 @@ def main():
         adb('shell', 'am', 'force-stop', PKG); time.sleep(3)
         start()
         ok('still signed in after closing the app', find(has('AAA-TEST-RES-10K'), 40) is not None and find(has('Type the password'), 1) is None, texts())
+        if bad:
+            import re as _r
+            for l in [l for l in adb('logcat', '-d', t=120).splitlines() if _r.search(r'plugtronics|FATAL|chromium|has died|crash|Force stop|Killing', l)][-70:]: print('LOG', l[:260])
         # one part, and the camera for a photo
         row = find(has('BBB-TEST-MCU'), 30)
         if row: tap(row)
