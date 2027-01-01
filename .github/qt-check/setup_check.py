@@ -170,7 +170,7 @@ for f, t in ((DESK, "desktop"), (MENU, "Start menu")):
 a = time.time(); press(w, 230, 483); app = wait(lambda: qt(T), 40); print(f"   the app after {time.time() - a:.1f} s"); check("the button opens the installed app", app); time.sleep(2); app = qt(T); check("the app is the window in front", win32gui.GetForegroundWindow() == app, win32gui.GetWindowText(win32gui.GetForegroundWindow())); pic(app, "5-first-start"); check("it asks for a name and a password", win32gui.GetWindowRect(app)[2] - win32gui.GetWindowRect(app)[0] > 600 if app else 0)
 check("the setup ends", wait(lambda: setup.poll() is not None, 20) and setup.returncode == 0, setup.poll()); check("nothing stays in the temp folder", wait(lambda: not leftovers(), 15), leftovers())
 check("no error file", not os.path.exists(os.path.expanduser("~/plt-inventory-qt-error.txt"))); stop()
-os.startfile(DESK); check("the icon opens it too", wait(lambda: qt(T), 40)); time.sleep(1)
+os.startfile(DESK); check("the icon opens it too", wait(lambda: qt(T), 40)); time.sleep(3); app = qt(T); b = win32gui.GetWindowRect(app); check("closed without a login: it asks for a name again", b[2] - b[0] > 600, b); pic(app, "5b-second-start")
 
 print("== the setup once more, while the app is open")
 os.makedirs(T + r"\qt\data", exist_ok=True); open(T + r"\qt\data\note.txt", "w").write("mine"); open(T + r"\qt\app\old.txt", "w").write("x")
@@ -210,7 +210,7 @@ subprocess.Popen([T + r"\PLT Inventory Qt.exe"]); check("the app keeps the versi
 print("== take it off, with the real windows")
 with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN) as k:
     winreg.SetValueEx(k, "PLTInventory", 0, winreg.REG_SZ, f'"{T}\\qt\\PLT-Inventory.exe" --no-open')
-json.dump({f"p{i}": {"name": f"N-{i}", "qty": i, "hist": []} for i in range(5)}, open(T + r"\qt\data\parts.json", "w")); open(T + r"\qt\data\config.json", "w").write("{}")
+json.dump({f"p{i}": {"name": f"N-{i}", "qty": i, "hist": []} for i in range(5)}, open(T + r"\qt\data\parts.json", "w")); open(T + r"\qt\data\config.json", "w").write('{"passHash": "x"}')
 running = {h for h, _ in windows("PLT Inventory", "Qt", T)}; uninstall(False); w = wait(lambda: next((h for h, _ in windows("PLT Inventory", "Qt", T) if h not in running), 0), 40); time.sleep(1.5); pic(w, "6-remove"); check("the remove window", w)
 press(w, 230, 455); h = wait(lambda: windows(cls="PLTInventorySetup"), 30); check("the last window", h); check("the program is gone", wait(lambda: not reg(UNIN), 40)); time.sleep(.5)
 if h:
@@ -222,7 +222,7 @@ uninstall(True); check("quiet remove", wait(lambda: not reg(UNIN), 60)); shutil.
 print("== a PC that has an inventory")
 forget()
 old = os.path.join(os.path.dirname(DESK), "Parts", "PLT-Inventory"); os.makedirs(old + r"\data"); z = tempfile.mkdtemp(); import zipfile; zipfile.ZipFile(SETUP).extract("qt/PLT-Inventory.exe", z); shutil.copyfile(z + r"\qt\PLT-Inventory.exe", old + r"\PLT-Inventory.exe")
-json.dump({f"p{i}": {"name": f"N-{i}", "qty": i, "hist": []} for i in range(75)}, open(old + r"\data\parts.json", "w")); open(old + r"\data\config.json", "w").write("{}"); was = tree(old)
+json.dump({f"p{i}": {"name": f"N-{i}", "qty": i, "hist": []} for i in range(75)}, open(old + r"\data\parts.json", "w")); open(old + r"\data\config.json", "w").write('{"passHash": "x"}'); was = tree(old)
 setup = subprocess.Popen([SETUP]); w = wait(lambda: qt(tempfile.gettempdir(), "PLT Inventory setup"), 60); time.sleep(3); pic(w, "8-found"); press(w, 230, 483); check("installed", wait(lambda: reg(UNIN), 60)); time.sleep(1)
 check("the inventory is untouched", tree(old) == was); check("the app points to it", os.path.normcase(os.path.normpath(reg(OURS, "engine") or "")) == os.path.normcase(old + r"\PLT-Inventory.exe"), reg(OURS)); check("no second PLT-Inventory.exe", not os.path.exists(T + r"\qt\PLT-Inventory.exe"))
 win32gui.PostMessage(w, win32con.WM_CLOSE, 0, 0); check("the cross closes it", wait(lambda: setup.poll() is not None, 20)); uninstall(True); check("removed", wait(lambda: not reg(UNIN), 60)); check("the inventory is still there", tree(old) == was)
