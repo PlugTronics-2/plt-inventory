@@ -1,11 +1,14 @@
 {
- "version": "2.9",
- "url": "PLT-Inventory-Qt-2.9.zip",
- "sha256": "76699f0729bdb4f675b59de4bb6f15109ee131849de6bda34cf900ee7a68b0a2",
+ "version": "3.0",
+ "url": "PLT-Inventory-Qt-3.0.zip",
+ "sha256": "9b2c654670bbcfee3eba32dbc2afb77e98c9c23874aca89fa3aea39f26674650",
  "runtime": 1,
  "notes": [
-  "Your phone can now open an inventory where you are a guest: choose it at the top of the phone page.",
-  "Take photos of parts there with the phone, if the owner lets you edit.",
-  "The other owner's limits count on the phone too."
+  "Use your own login on a second PC: at the first start choose “I already have a login”, and type the same name and password as on your main PC.",
+  "No code is needed. The app finds your main PC on the Wi-Fi by itself.",
+  "There you are the owner, with everything you can do on the main PC. Both PCs show the same parts, live.",
+  "A PC that has its own login already: click the name at the top, then “Use my own login on another PC”.",
+  "A guest with a name and password can sign in the same way on a new PC, without a new code.",
+  "Your main PC needs no update for this, but it has to be on and on the same Wi-Fi."
  ]
 }
