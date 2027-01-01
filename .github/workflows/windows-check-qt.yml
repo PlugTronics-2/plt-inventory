@@ -1,0 +1,35 @@
+name: Windows check Qt
+on:
+  push:
+    paths: ['download/qt/*.zip', '.github/qt-check/**', '.github/workflows/windows-check-qt.yml']
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true
+          $zip = Get-ChildItem download/qt/*.zip | Sort-Object { [version]($_.BaseName -replace '.*-','') } | Select-Object -Last 1
+          $engine = Get-ChildItem download/*.exe | Sort-Object { [version]($_.BaseName -replace '.*-','') } | Select-Object -Last 1
+          "$($zip.Name) with $($engine.Name)"
+          $t = "$env:RUNNER_TEMP\PLT app"; $dl = "$env:RUNNER_TEMP\dl"; New-Item -ItemType Directory $t, $dl, "$t\engine" | Out-Null
+          Invoke-WebRequest https://api.nuget.org/v3-flatcontainer/python/3.13.1/python.3.13.1.nupkg -OutFile "$dl\python.nupkg"
+          python -m pip download -q --no-deps --only-binary=:all: --platform win_amd64 --python-version 313 -d $dl PySide6-Essentials==6.8.1 shiboken6==6.8.1 pypdf==7.4.2
+          python .github/qt-check/assemble.py $dl "$t\qt\python"
+          Expand-Archive $zip "$t\qt\app"
+          $py = "$t\qt\python\python.exe"
+          & $py -I "$t\qt\app\plt_qt.py" --selftest "$t\self.txt"; Get-Content "$t\self.txt"
+          Copy-Item $engine "$t\engine\PLT-Inventory.exe"
+          Start-Process "$t\engine\PLT-Inventory.exe" '--no-open --this-pc-only --port 18090'
+          foreach ($i in 1..60) { try { Invoke-RestMethod http://localhost:18090/api/state | Out-Null; break } catch { Start-Sleep -Milliseconds 500 } }
+          & $py .github/qt-check/check.py $t $zip.FullName http://localhost:18090 "$env:RUNNER_TEMP\shots"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: ${{ runner.temp }}/shots
+          retention-days: 7
