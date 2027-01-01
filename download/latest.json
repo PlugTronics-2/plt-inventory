@@ -1,6 +1,6 @@
 {
- "version": "1.10",
- "url": "PLT-Inventory-1.10.exe",
- "sha256": "f01f61acaba09014ec10ee9442a9b05fabbaf9eaaebe3eb26ffaf770844af5f9",
- "notes": "Receives requests from your guests, keeps them and sends your answer back. Use it from the PLT Inventory Qt app."
+ "version": "1.11",
+ "url": "PLT-Inventory-1.11.exe",
+ "sha256": "9f409225ed38540a8e7a2423358fcd41ba3ba5214f5a45e7edb52209ef55ff0c",
+ "notes": "Lets your phone look into an inventory where you are a guest. Use it from the PLT Inventory Qt app."
 }
