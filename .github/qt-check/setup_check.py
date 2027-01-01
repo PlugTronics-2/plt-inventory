@@ -174,7 +174,7 @@ os.startfile(DESK); check("the icon opens it too", wait(lambda: qt(T), 40)); tim
 print("== the setup once more, while the app is open")
 os.makedirs(T + r"\qt\data", exist_ok=True); open(T + r"\qt\data\note.txt", "w").write("mine"); open(T + r"\qt\app\old.txt", "w").write("x")
 pids = {p.pid for p in procs()}; n, s = quiet(); print(f"   {s:.1f} s"); check("installs over it", n == 0 and not os.path.exists(T + r"\qt\app\old.txt")); check("closed the open app first", pids and not any(psutil.pid_exists(p) for p in pids), pids)
-check("nothing left beside it", not glob.glob(T + r"\qt\*.before") and not os.path.exists(T + r"\.new")); check("other files are still there", os.path.exists(T + r"\qt\data\note.txt"))
+check("nothing left beside it", not glob.glob(T + r"\qt\*.before") and not os.path.exists(T + r"\.new"), glob.glob(T + r"\qt\*") + os.listdir(T)); check("other files are still there", os.path.exists(T + r"\qt\data\note.txt"))
 with winreg.OpenKey(winreg.HKEY_CURRENT_USER, UNIN, 0, winreg.KEY_SET_VALUE) as k:
     winreg.SetValueEx(k, "DisplayVersion", 0, winreg.REG_SZ, "1.0")
 subprocess.Popen([T + r"\PLT Inventory Qt.exe"]); check("the app keeps the version in the Windows list right", wait(lambda: reg(UNIN, "DisplayVersion") == V, 40)); wait(lambda: qt(T), 20)
