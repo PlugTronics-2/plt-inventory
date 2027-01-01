@@ -1,15 +1,10 @@
-"""Runs the Qt app on real Windows with made-up parts: every window, printing to PDF, the update page and a whole update.
+"""Runs the Qt app on real Windows with made-up parts: every window, printing to PDF, the update page and whole updates (chain.py).
 Usage: check.py <folder that holds qt> <update zip> <engine address> <pictures folder>"""
 import glob
-import hashlib
-import http.server
 import json
 import os
-import shutil
 import subprocess
 import sys
-import tempfile
-import threading
 import time
 import urllib.request
 
@@ -133,45 +128,9 @@ u, got = win.upd, []
 u.check(lambda: got.append(1)); wait(lambda: got, 60)
 ok("the update page answers over https", bool(u.checked) and "can't reach" not in u.error, u.error); print("    it said:", u.error or u.app or "nothing newer")
 
-# a whole update: this app pretends to be 0.1 and gets the real zip from a page on this PC
-web = tempfile.mkdtemp(); shutil.copy(ZIP, web); name = os.path.basename(ZIP); want = name.rsplit("-", 1)[1][:-4]
-json.dump({"version": want, "url": name, "sha256": hashlib.sha256(open(ZIP, "rb").read()).hexdigest(), "notes": ["What is new"]}, open(os.path.join(web, "latest.json"), "w"))
-
-
-class Quiet(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *a):
-        super().__init__(*a, directory=web)
-
-    def log_message(self, *a):
-        pass
-
-
-srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Quiet); threading.Thread(target=srv.serve_forever, daemon=True).start()
-os.environ["PLT_QT_UPDATES"] = u.page = f"http://127.0.0.1:{srv.server_port}/latest.json"
-P.VERSION = "0.1"; open(os.path.join(APP, "version.txt"), "w").write("0.1"); open(os.path.join(APP, "bom.py"), "w").write("raise RuntimeError('left over')")
-got.clear(); u.check(lambda: got.append(1)); wait(lambda: got, 60); ok("the button offers it", win.updb.text() == "Update to " + want, win.updb.text())
-shot("offer", win)
-ended = []; u.ended.connect(ended.append); quits = []; app.quit = lambda: quits.append(1); P.QApplication.instance = staticmethod(lambda: app)
-P.UpdateDialog.exec = lambda d: d.show(); win.updb.click(); ok("the update goes through", wait(lambda: quits or ended, 120) and bool(quits), ended)
-ok("the new files are in place", open(os.path.join(APP, "version.txt")).read().strip() == want and not os.path.exists(os.path.join(APP, "bom.py")), os.listdir(APP))
-ok("the version before is kept", os.path.exists(os.path.join(APP + ".old", "plt_app.pyc")))
-win.hide()
-ps = 'Get-CimInstance Win32_Process -Filter "Name like \'python%\'" | Where-Object { $_.CommandLine -match "plt_qt" } | ForEach-Object { "$($_.ProcessId) $((Get-Process -Id $_.ProcessId).MainWindowTitle)" }'
-
-
-def running():
-    return subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True).stdout.strip() if os.name == "nt" else "0"
-
-
-said = ""
-for _ in range(20):
-    said = running(); rest(1)
-    if said and len(said.split()) > 1:
-        break
-ok("the new version opened its window", bool(said), said); print("    window:", said)
-rest(3); app.primaryScreen().grabWindow(0).save(os.path.join(SHOTS, "after-update.png"))
+# a place and size for the next start
+win.resize(1180, 690); win.move(30, 40); rest(); win.close(); again = P.Main(eng, s); ok("opens where it was left", again.pos() == win.pos(), (again.geometry(), win.geometry()))
 if os.name == "nt":
-    subprocess.run(["taskkill", "/F", "/PID", said.split()[0]], capture_output=True)
     q = subprocess.Popen([os.path.join(ROOT, "qt", "python", "pythonw.exe"), "-I", os.path.join(APP, "plt_qt.py")]); rest(8)
     subprocess.run(["taskkill", "/PID", str(q.pid)], capture_output=True)            # asks it to close, as the cross in the corner does
     try:
@@ -181,5 +140,8 @@ if os.name == "nt":
     ok("starts and closes normally", code == 0, code)
 crash = os.path.join(os.path.expanduser("~"), "plt-inventory-qt-error.txt")
 ok("no errors", not errors and not os.path.exists(crash), (errors, open(crash).read() if os.path.exists(crash) else ""))
+# whole updates with the real program, pressed by its own buttons: every old window has to go
+here = os.path.dirname(os.path.abspath(__file__)); want = os.path.basename(ZIP).rsplit("-", 1)[1][:-4]; sys.stdout.flush()
+done = subprocess.run([sys.executable, os.path.join(here, "chain.py"), ROOT, os.path.dirname(os.path.abspath(ZIP)), URL, cookie.split("=", 1)[1], "2.4", want]); ok("the whole chain of updates", done.returncode == 0)
 print("pictures:", [os.path.basename(x) for x in glob.glob(SHOTS + "/*")], "\n", "FAILED" if bad else "all good", flush=True)
 P.leave(int(bad > 0))
