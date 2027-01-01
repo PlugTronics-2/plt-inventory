@@ -22,11 +22,15 @@ jobs:
           python .github/qt-check/assemble.py $dl "$t\qt\python"
           Expand-Archive $zip "$t\qt\app"
           $py = "$t\qt\python\python.exe"
-          & $py -I "$t\qt\app\plt_qt.py" --selftest "$t\self.txt"; Get-Content "$t\self.txt"
+          $PSNativeCommandUseErrorActionPreference = $false
+          & $py -X faulthandler -I "$t\qt\app\plt_qt.py" --selftest "$t\self.txt"; "self test exit code $LASTEXITCODE"
+          $said = Get-Content "$t\self.txt" -Raw; $said
+          $PSNativeCommandUseErrorActionPreference = $true
+          if (-not $said.StartsWith('ok ')) { throw 'the self test failed' }
           Copy-Item $engine "$t\engine\PLT-Inventory.exe"
           Start-Process "$t\engine\PLT-Inventory.exe" '--no-open --this-pc-only --port 18090'
           foreach ($i in 1..60) { try { Invoke-RestMethod http://localhost:18090/api/state | Out-Null; break } catch { Start-Sleep -Milliseconds 500 } }
-          & $py .github/qt-check/check.py $t $zip.FullName http://localhost:18090 "$env:RUNNER_TEMP\shots"
+          & $py -X faulthandler .github/qt-check/check.py $t $zip.FullName http://localhost:18090 "$env:RUNNER_TEMP\shots"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
