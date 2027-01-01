@@ -153,6 +153,25 @@ def main():
             if c: tap(c)
             time.sleep(1.5)
             ok('Close goes back to the app', 'MainActivity' in resumed() and alive(), resumed())
+        # a photo of a supplier's label: made here with made-up numbers, turned sideways like a phone photo can be
+        try:
+            import barcode, http.server, threading
+            from barcode.writer import ImageWriter
+            from PIL import Image
+            sheet = Image.new('RGB', (1500, 2000), 'white'); y = 120
+            for t in ('PO_TEST_0101', '027', '81-ZZLABEL476MH13', 'ZZLABEL476MH13L', '35', '085450000'):
+                im = barcode.get('code128', t, writer=ImageWriter()).render({'module_width': 0.45, 'module_height': 9, 'write_text': False, 'quiet_zone': 4})
+                sheet.paste(im, (90, y)); y += im.height + 90
+            big = Image.new('RGB', (3000, 4000), (40, 40, 40)); big.paste(sheet.rotate(3, expand=True, fillcolor=(40, 40, 40)), (600, 900))
+            d = tempfile.mkdtemp(); big.rotate(90, expand=True).save(os.path.join(d, 'label.jpg'), quality=85)
+            srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8091), lambda *a: http.server.SimpleHTTPRequestHandler(*a, directory=d))
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            adb('shell', 'am', 'start', '-n', PKG + '/.MainActivity', '-e', 'labeltest', 'http://10.0.2.2:8091/label.jpg')
+            got = find(exact('Add a part'), 40) is not None and find(has('ZZLABEL476MH13L'), 10) is not None
+            ok('a label photo is read on the phone and fills a new part', got and find(exact('35'), 5) is not None, texts()); pic('7-label')
+            adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.5)
+        except Exception as e:
+            ok('a label photo is read on the phone and fills a new part', False, repr(e))
         more = find(exact('More'), 5)
         if more:
             tap(more); ok('More page shows the PC and the version', find(has('10.0.2.2:8090'), 10) is not None and find(has('Version '), 3) is not None, texts()); pic('6-more')
