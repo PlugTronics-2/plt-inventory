@@ -137,6 +137,19 @@ def uninstall(q):
     c = reg(UNIN, "UninstallString") + (" --quiet" if q else ""); subprocess.Popen(c)
 
 
+def forget():
+    """A PC where the app has never been: no settings, and no PLT-Inventory.exe that runs."""
+    for p in psutil.process_iter(["name"]):
+        if (p.info["name"] or "").lower() in ("plt-inventory.exe", "pythonw.exe"):
+            p.kill(); p.wait(10)
+    for key in (OURS, RUN):
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, key) as k:
+            for n in list(reg(key)):
+                if key == OURS or n == "PLTInventory":
+                    winreg.DeleteValue(k, n)
+
+
+forget()
 print("== a new PC, with the real windows")
 a = time.time(); setup = subprocess.Popen([SETUP])
 h = wait(lambda: windows(cls="PLTInventorySetup"), 20); check("the small window is there at once", h and time.time() - a < 4, round(time.time() - a, 1)); time.sleep(.25)
@@ -152,7 +165,7 @@ for f, t in ((DESK, "desktop"), (MENU, "Start menu")):
         x = link(f); check(f"icon: {t}", x == (T + r"\PLT Inventory Qt.exe", T, T + r"\PLT Inventory Qt.exe", "PlugTronics.PLTInventory"), x)
     except Exception as e:
         check(f"icon: {t}", False, e)
-a = time.time(); press(w, 230, 483); app = wait(lambda: qt(T), 40); print(f"   the app after {time.time() - a:.1f} s"); check("the button opens the installed app", app); time.sleep(3); app = qt(T); pic(app, "5-first-start")
+a = time.time(); press(w, 230, 483); app = wait(lambda: qt(T), 40); print(f"   the app after {time.time() - a:.1f} s"); check("the button opens the installed app", app); time.sleep(3); app = qt(T); pic(app, "5-first-start"); check("it asks for a name and a password", win32gui.GetWindowRect(app)[2] - win32gui.GetWindowRect(app)[0] > 600 if app else 0)
 check("the setup ends", wait(lambda: setup.poll() is not None, 20) and setup.returncode == 0, setup.poll()); check("nothing stays in the temp folder", wait(lambda: not leftovers(), 15), leftovers())
 check("no error file", not os.path.exists(os.path.expanduser("~/plt-inventory-qt-error.txt"))); stop()
 os.startfile(DESK); check("the icon opens it too", wait(lambda: qt(T), 40)); time.sleep(1)
@@ -178,13 +191,7 @@ n, s = quiet(); check("put back: the parts are in it again", n == 0 and len(json
 uninstall(True); check("quiet remove", wait(lambda: not reg(UNIN), 60)); shutil.rmtree(T)
 
 print("== a PC that has an inventory")
-winreg.CreateKey(winreg.HKEY_CURRENT_USER, OURS)
-try:
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, OURS, 0, winreg.KEY_ALL_ACCESS) as k:
-        for n in list(reg(OURS)):
-            winreg.DeleteValue(k, n)
-except OSError as e:
-    print(e)
+forget()
 old = os.path.join(os.path.dirname(DESK), "Parts", "PLT-Inventory"); os.makedirs(old + r"\data"); z = tempfile.mkdtemp(); import zipfile; zipfile.ZipFile(SETUP).extract("qt/PLT-Inventory.exe", z); shutil.copyfile(z + r"\qt\PLT-Inventory.exe", old + r"\PLT-Inventory.exe")
 json.dump({f"p{i}": {"name": f"N-{i}", "qty": i, "hist": []} for i in range(75)}, open(old + r"\data\parts.json", "w")); open(old + r"\data\config.json", "w").write("{}"); was = tree(old)
 setup = subprocess.Popen([SETUP]); w = wait(lambda: qt(tempfile.gettempdir(), "PLT Inventory setup"), 60); time.sleep(3); pic(w, "8-found"); press(w, 230, 483); check("installed", wait(lambda: reg(UNIN), 60)); time.sleep(1)

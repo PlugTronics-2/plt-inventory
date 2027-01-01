@@ -1,9 +1,9 @@
 name: Windows check Qt
 on:
   push:
-    paths: ['download/qt/*.zip', 'download/setup/**', '.github/qt-check/**', '.github/workflows/windows-check-qt.yml']
+    paths: ['download/qt/*.zip', 'download/setup/**', 'download/qt/latest.json', '.github/qt-check/**', '.github/workflows/windows-check-qt.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   run:
     runs-on: windows-latest
@@ -50,6 +50,22 @@ jobs:
           Get-Process PLT-Inventory, pythonw -ErrorAction SilentlyContinue | Stop-Process -Force
           python -m pip install -q psutil pillow pywin32
           python .github/qt-check/setup_check.py "$env:RUNNER_TEMP\PLT-Inventory-Setup.exe" "$env:RUNNER_TEMP\shots"
+      - name: Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # only when everything above is good, and latest.json names this version
+          $ErrorActionPreference = 'Stop'
+          $zip = Get-ChildItem download/qt/*.zip | Sort-Object { [version]($_.BaseName -replace '.*-','') } | Select-Object -Last 1
+          $v = $zip.BaseName -replace '.*-',''; $now = (Get-Content download/qt/latest.json -Raw | ConvertFrom-Json).version
+          if ($now -ne $v) { "version $v is not announced yet, latest.json says $now"; exit 0 }
+          $exe = "$env:RUNNER_TEMP\PLT-Inventory-Setup.exe"
+          gh release view "v$v" *> $null
+          if ($LASTEXITCODE -eq 0) { gh release upload "v$v" $exe --clobber } else {
+            $notes = ((Get-Content download/qt/latest.json -Raw | ConvertFrom-Json).notes | ForEach-Object { "- $_" }) -join "`n"
+            gh release create "v$v" $exe --target $env:GITHUB_SHA --latest --title "PLT Inventory $v" --notes "$notes`n`nDownload **PLT-Inventory-Setup.exe** and open it. It is not code-signed, so Windows may warn the first time: choose More info, then Run anyway." }
+          exit $LASTEXITCODE
       - if: always()
         uses: actions/upload-artifact@v4
         with:
