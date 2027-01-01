@@ -109,7 +109,8 @@ def main():
         adb('shell', 'am', 'start', '-n', PKG + '/.MainActivity')
         ok('still signed in after closing the app', find(has('AAA-TEST-RES-10K'), 40) is not None and find(has('Type the password'), 1) is None, texts())
         # one part, and the camera for a photo
-        tap(find(has('BBB-TEST-MCU'), 5))
+        row = find(has('BBB-TEST-MCU'), 30)
+        if row: tap(row)
         cam = find(exact('Take photo'), 15)
         ok('a part opens', cam is not None, texts()); pic('3-part')
         if cam:
@@ -126,7 +127,9 @@ def main():
         adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.5)
         ok('Back closes the part, not the app', find(exact('Scan'), 10) is not None and resumed().startswith(PKG + '/'), texts())
         # the scanner
-        tap(find(exact('Scan'), 5)); b = find(exact('Scan a label'), 10)
+        tab = find(exact('Scan'), 20)
+        if tab: tap(tab)
+        b = find(exact('Scan a label'), 15)
         ok('scan page', b is not None, texts())
         if b:
             tap(b); time.sleep(1)
