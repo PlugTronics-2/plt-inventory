@@ -141,6 +141,16 @@ win.step("far", -1); ok("takes one out there", wait(lambda: api("GET", "/api/par
 api("POST", "/api/parts/far/adjust", {"delta": 5}, URL2); ok("sees a change there live", wait(lambda: eng.parts["far"]["qty"] == 34))
 d = win.places()[0]; win.visit({**d, "fp": "0" * 64}); ok("another PC in its place is refused", wait(lambda: "Another PC answers" in win.toastl.text()), win.toastl.text())
 win.go_home(); ok("and back home", wait(lambda: not eng.away and len(eng.parts) == 9 and "Live" in win.livel.text()), win.livel.text())
+# a request to the other PC, its answer, and the list on this one
+import asks                                                           # noqa: E402
+win.asks.add(dict(to=d["id"], title="Bigger buttons", text="So they work with gloves on.", kind="chg", help=2), win.grab().toImage())
+ok("a request goes to the other PC", wait(lambda: not win.asks.out) and "Sent to Attic" in win.toastl.text(), (win.asks.out, win.toastl.text()))
+q = api("GET", "/api/requests", at=URL2)["requests"]; ok("with its picture", len(q) == 1 and q[0]["pic"] == "jpg" and q[0]["by"] == "Bench", q); print("    kept in", asks.store(), os.listdir(asks.store()))
+api("POST", "/api/requests/" + q[0]["id"], {"status": "plan", "answer": "In the next version."}, URL2); win.asks.fetch(d["id"]); ok("the answer comes back", wait(lambda: win.reqb.text() == "Requests  1 answer"), win.reqb.text())
+for w, name in ((asks.Ask(win, win.grab().toImage()), "request"), (asks.Mine(win), "my-requests")):
+    w.show(); shot(name, w); w.close()
+win.asks.add(dict(to="", title="Remember the last bin", text="", kind="new", help=3), win.grab().toImage()); ok("one of my own", wait(lambda: win.reqb.text() == "Requests  1 new"), win.reqb.text())
+win.open_asks(); ok("the page with its picture", wait(lambda: win.inpage.cur in win.inpage.pics)); shot("requests", win); win.close_settings()
 win.open_settings("people"); ok("the people page", wait(lambda: st.guests is not None)); shot("people", win); st.open("folder"); ok("the folder page", wait(lambda: st.folders)); rest(); shot("folder", win)
 new = os.path.join(ROOT, "Van stock"); people.folder(st, {"action": "make", "name": "Van stock", "dir": new, "with": "zero"})
 ok("makes a new inventory and opens it", wait(lambda: len(eng.parts) == 9 and not any(p["qty"] for p in eng.parts.values())) and os.path.isfile(os.path.join(new, "parts.json")), win.toastl.text()); shot("folder-new", win)
@@ -168,6 +178,6 @@ ok("no errors", not errors and not os.path.exists(crash), (errors, open(crash).r
 # whole updates with the real program, pressed by its own buttons: every old window has to go
 newest = max((os.path.basename(x)[14:-4] for x in glob.glob(os.path.join(ENGINES, "PLT-Inventory-*.exe"))), key=lambda v: [int(n) for n in v.split(".")])
 here = os.path.dirname(os.path.abspath(__file__)); want = os.path.basename(ZIP).rsplit("-", 1)[1][:-4]; sys.stdout.flush()
-done = subprocess.run([sys.executable, os.path.join(here, "chain.py"), ROOT, os.path.dirname(os.path.abspath(ZIP)), ENGINES, "2.5.1", want, "1.8", newest]); ok("the whole update, and a first start", done.returncode == 0)
+done = subprocess.run([sys.executable, os.path.join(here, "chain.py"), ROOT, os.path.dirname(os.path.abspath(ZIP)), ENGINES, "2.6", want, "1.9", newest]); ok("the whole update, and a first start", done.returncode == 0)
 print("pictures:", [os.path.basename(x) for x in glob.glob(SHOTS + "/*")], "\n", "FAILED" if bad else "all good", flush=True)
 P.leave(int(bad > 0))
