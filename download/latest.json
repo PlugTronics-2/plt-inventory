@@ -1,6 +1,6 @@
 {
- "version": "1.9",
- "url": "PLT-Inventory-1.9.exe",
- "sha256": "a824b62049606df8504a86d10f52d2e85fd32fd19c045cacc65c83d006a6b218",
- "notes": "People with their own limits, and choosing or making a parts folder. Use them from the PLT Inventory Qt app."
+ "version": "1.10",
+ "url": "PLT-Inventory-1.10.exe",
+ "sha256": "f01f61acaba09014ec10ee9442a9b05fabbaf9eaaebe3eb26ffaf770844af5f9",
+ "notes": "Receives requests from your guests, keeps them and sends your answer back. Use it from the PLT Inventory Qt app."
 }
