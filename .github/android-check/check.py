@@ -59,6 +59,12 @@ def start():
         if alive() and resumed().startswith(PKG + '/'): return
         print('not in front yet:', resumed(), flush=True); time.sleep(4)
 
+def front():
+    # the test phone updates Google's services while we test and Android then ends every app that uses their fonts, ours too: open it again
+    if alive() and resumed().startswith(PKG + '/'): return
+    print('the app was ended by the phone, opening it again:', resumed(), flush=True)
+    start(); find(has('AAA-TEST-RES-10K'), 40)
+
 def pic(name):
     try:
         from PIL import Image
@@ -115,12 +121,14 @@ def main():
         adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); time.sleep(2)
         adb('shell', 'am', 'force-stop', PKG); time.sleep(3)
         start()
+        if find(has('AAA-TEST-RES-10K'), 40) is None: front()
         ok('still signed in after closing the app', find(has('AAA-TEST-RES-10K'), 40) is not None and find(has('Type the password'), 1) is None, texts())
         if bad:
             print('now:', resumed(), 'running' if alive() else 'NOT running', flush=True)
             keep = re.compile(r'plugtronics|has died|FATAL EXCEPTION|Fatal signal|Force stopping|am_kill|WIN DEATH|am_proc_died|am_finish|am_crash|ANR in|lowmemorykiller|Killing \\d+')
             for l in [l for l in adb('logcat', '-d', '-b', 'all', t=120).splitlines() if keep.search(l) and 'crashrecovery' not in l][-90:]: print('LOG', l[:300])
         # one part, and the camera for a photo
+        front()
         row = find(has('BBB-TEST-MCU'), 30)
         if row: tap(row)
         cam = find(exact('Take photo'), 15)
@@ -139,6 +147,7 @@ def main():
         adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.5)
         ok('Back closes the part, not the app', find(exact('Scan'), 10) is not None and resumed().startswith(PKG + '/'), texts())
         # the scanner
+        front()
         tab = find(exact('Scan'), 20)
         if tab: tap(tab)
         b = find(exact('Scan a label'), 15)
@@ -166,6 +175,7 @@ def main():
             d = tempfile.mkdtemp(); big.rotate(90, expand=True).save(os.path.join(d, 'label.jpg'), quality=85)
             srv = http.server.ThreadingHTTPServer(('127.0.0.1', 8091), lambda *a: http.server.SimpleHTTPRequestHandler(*a, directory=d))
             threading.Thread(target=srv.serve_forever, daemon=True).start()
+            front()
             adb('shell', 'am', 'start', '-n', PKG + '/.MainActivity', '-e', 'labeltest', 'http://10.0.2.2:8091/label.jpg')
             got = find(exact('Add a part'), 40) is not None and find(has('ZZLABEL476MH13L'), 10) is not None
             ok('a label photo is read on the phone and fills a new part', got and find(has('35, How many'), 5) is not None, texts()); pic('7-label')
