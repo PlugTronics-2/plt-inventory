@@ -168,7 +168,7 @@ def main():
             threading.Thread(target=srv.serve_forever, daemon=True).start()
             adb('shell', 'am', 'start', '-n', PKG + '/.MainActivity', '-e', 'labeltest', 'http://10.0.2.2:8091/label.jpg')
             got = find(exact('Add a part'), 40) is not None and find(has('ZZLABEL476MH13L'), 10) is not None
-            ok('a label photo is read on the phone and fills a new part', got and find(exact('35'), 5) is not None, texts()); pic('7-label')
+            ok('a label photo is read on the phone and fills a new part', got and find(has('35, How many'), 5) is not None, texts()); pic('7-label')
             adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.5)
         except Exception as e:
             ok('a label photo is read on the phone and fills a new part', False, repr(e))

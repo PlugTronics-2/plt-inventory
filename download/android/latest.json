@@ -1,8 +1,9 @@
 {
- "version": "1.0.1",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.0.1.apk",
- "sha256": "2750b8b2ebd5603cac61d89e9d593cb14e1eae6be025b47460faf1e213a6aad4",
+ "version": "1.1",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.1.apk",
+ "sha256": "6f0503aac847ea6f9fd8f9464ca2f2fc8b2dd1bc0b8dd318a0fd80460633da33",
  "notes": [
-  "If Android stops drawing the screen, the app starts it afresh instead of closing."
+  "Add a part from a photo of its Mouser label: Scan, then “Add from a Mouser label”, or the button at the top of Add a part.",
+  "A part you already have gets the label's count put in. A part from an order is ticked off as arrived."
  ]
 }
