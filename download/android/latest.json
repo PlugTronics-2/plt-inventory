@@ -1,11 +1,10 @@
 {
- "version": "1.2",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.2.apk",
- "sha256": "ffd8f5bc99633c2f0c7e2b53cfdd8935e6a73978a40d4b403a9f0bd5aa78015e",
+ "version": "1.3",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.3.apk",
+ "sha256": "8f6d11dc6f42a856db8767cd937de267999fe7c6b2cc19276fa8f417c2109c04",
  "notes": [
-  "A label photo now fills every box: category, value, package, bin and count.",
-  "The bars give the exact part number and count. Claude reads the rest from the same photo.",
-  "Needs your own Claude key once, under More. Without a key it works as before.",
-  "If the bars cannot be read, Claude reads the printed text, so other shops' labels work too."
+  "Add a part has a new, clean look: the value in big type, thin lines instead of boxes, Save at the bottom.",
+  "The Label button at the top right fills it in from a label photo.",
+  "Edit part has the same look."
  ]
 }

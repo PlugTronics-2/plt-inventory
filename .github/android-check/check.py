@@ -132,6 +132,10 @@ def main():
         row = find(has('BBB-TEST-MCU'), 30)
         if row: tap(row)
         cam = find(exact('Take photo'), 15)
+        if cam is None and not (alive() and resumed().startswith(PKG + '/')):  # ended by the phone in between: once more
+            front(); row = find(has('BBB-TEST-MCU'), 30)
+            if row: tap(row)
+            cam = find(exact('Take photo'), 15)
         ok('a part opens', cam is not None, texts()); pic('3-part')
         if cam:
             tap(cam)
