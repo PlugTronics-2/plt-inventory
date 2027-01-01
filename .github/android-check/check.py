@@ -105,8 +105,12 @@ def main():
         ok('a change on the PC shows on the phone', find(exact('123'), 15) is not None, texts())
         # closed and opened again
         adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); time.sleep(2)
-        adb('shell', 'am', 'force-stop', PKG); time.sleep(1)
-        adb('shell', 'am', 'start', '-n', PKG + '/.MainActivity')
+        adb('shell', 'am', 'force-stop', PKG); time.sleep(3)
+        for go in range(3):
+            print('start:', adb('shell', 'am', 'start', '-W', '-n', PKG + '/.MainActivity').strip().replace('\n', ' / ')[:300], flush=True)
+            time.sleep(3)
+            if alive() and resumed().startswith(PKG + '/'): break
+            print('not in front yet:', resumed(), flush=True)
         ok('still signed in after closing the app', find(has('AAA-TEST-RES-10K'), 40) is not None and find(has('Type the password'), 1) is None, texts())
         # one part, and the camera for a photo
         row = find(has('BBB-TEST-MCU'), 30)
@@ -146,7 +150,7 @@ def main():
             tap(more); ok('More page shows the PC and the version', find(has('10.0.2.2:8090'), 10) is not None and find(has('Version '), 3) is not None, texts()); pic('6-more')
         log = adb('logcat', '-d', '-s', 'AndroidRuntime:E', t=120)
         crash = [l for l in log.splitlines() if PKG in l]  # the test tool's own hiccups are not the app's
-        ok('the app never crashed', not crash and alive(), '\n'.join(crash[:40]))
+        ok('the app never crashed', not crash and alive(), '\n'.join(crash[:40]) or 'not running; last log lines: ' + ' / '.join(adb('logcat', '-d', '-t', '40', t=120).splitlines()[-40:]))
     finally:
         pc.kill()
 
