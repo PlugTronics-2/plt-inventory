@@ -167,3 +167,4 @@ except Exception as e:
     import traceback; traceback.print_exc(); bad.append('the check itself: ' + str(e))
 print('\n%s' % ('ALL GOOD' if not bad else 'FAILED: ' + '; '.join(bad)))
 sys.exit(1 if bad else 0)
+# run again
