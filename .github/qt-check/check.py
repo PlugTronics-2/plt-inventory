@@ -129,7 +129,9 @@ u.check(lambda: got.append(1)); wait(lambda: got, 60)
 ok("the update page answers over https", bool(u.checked) and "can't reach" not in u.error, u.error); print("    it said:", u.error or u.app or "nothing newer")
 
 # a place and size for the next start
-win.resize(1180, 690); win.move(30, 40); rest(); win.close(); again = P.Main(eng, s); ok("opens where it was left", again.pos() == win.pos(), (again.geometry(), win.geometry()))
+win.showNormal(); win.resize(1180, 690); win.move(30, 40); rest(); win.close(); again = P.Main(eng, s); room = app.primaryScreen().availableGeometry()
+fits = room.contains(win.frameGeometry()); print("    the window fits on this screen:", fits)
+ok("opens where it was left", again.geometry() == win.geometry() if fits else room.contains(again.geometry()), (again.geometry(), win.geometry(), room))
 if os.name == "nt":
     q = subprocess.Popen([os.path.join(ROOT, "qt", "python", "pythonw.exe"), "-I", os.path.join(APP, "plt_qt.py")]); rest(8)
     subprocess.run(["taskkill", "/PID", str(q.pid)], capture_output=True)            # asks it to close, as the cross in the corner does

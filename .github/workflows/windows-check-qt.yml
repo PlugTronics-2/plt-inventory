@@ -13,6 +13,7 @@ jobs:
       - shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "the screen stays as it is: $_" }
           $zip = Get-ChildItem download/qt/*.zip | Sort-Object { [version]($_.BaseName -replace '.*-','') } | Select-Object -Last 1
           $engine = Get-ChildItem download/*.exe | Sort-Object { [version]($_.BaseName -replace '.*-','') } | Select-Object -Last 1
           "$($zip.Name) with $($engine.Name)"
