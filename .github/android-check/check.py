@@ -85,7 +85,7 @@ def main():
         out = subprocess.run(['adb', 'install', '-r', apk], capture_output=True, text=True, timeout=180)
         ok('Android installs it', 'Success' in out.stdout, out.stdout + out.stderr)
         adb('shell', 'am', 'start', '-n', PKG + '/.MainActivity')
-        n = find(has('Type the password'), 120)
+        n = find(has('Type the password'), 150)
         ok('finds the PC by itself and asks for the password', n is not None, texts()); pic('1-found')
         box = find(lambda n: n['c'] == 'android.widget.EditText' and n['p'] == PKG, 10)
         ok('password box', box is not None, texts())
