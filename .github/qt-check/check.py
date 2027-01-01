@@ -49,13 +49,13 @@ sys.path.insert(0, APP)
 import plt_app as P                                                   # noqa: E402
 from PySide6.QtCore import QSettings                                 # noqa: E402
 from PySide6.QtPrintSupport import QPrinter, QPrinterInfo            # noqa: E402
-from PySide6.QtWidgets import QApplication                           # noqa: E402
+from PySide6.QtWidgets import QAbstractButton, QApplication          # noqa: E402
 
 ok("the compiled app is what runs", P.__file__.endswith("plt_app.pyc"), P.__file__)
 errors = []
 sys.excepthook = lambda k, e, tb: (errors.append(e), sys.__excepthook__(k, e, tb))
 app = QApplication([]); app.setStyle("Fusion"); app.setStyleSheet(P.QSS); app.setWindowIcon(P.app_icon())
-s = QSettings("PlugTronics", "PLT Inventory Qt"); s.clear(); s.setValue("session", cookie.split("=", 1)[1]); s.sync()
+s = QSettings("PlugTronics", "PLT Inventory Qt"); s.clear(); s.setValue("session", cookie.split("=", 1)[1]); s.sync(); P.load_look(s, app)
 
 
 def wait(f, seconds=15):
@@ -98,6 +98,35 @@ if p2p:
     ok("printing through Windows", lab.paint_all(d) and wait(lambda: os.path.exists(out) and os.path.getsize(out) > 1000, 20))
     print("    printer", d.printerName(), d.resolution(), "dpi, page", d.width() * 25.4 / d.resolution(), "x", d.height() * 25.4 / d.resolution(), "mm")
 lab.close()
+
+# the settings: every page, and every look must reach the window, its title bar and the next start
+win.open_settings(); st = win.sets; ok("the settings know this PC", wait(lambda: st.acct))
+
+
+def press(name):
+    b = [x for x in st.findChildren(QAbstractButton) if name in (x.text(), x.accessibleName()) and x.isVisible()]
+    ok("there is a " + name, bool(b)); b[0].click(); rest()
+
+
+def bar():
+    """The colour of the title bar as it is on the screen, and the colour it should have."""
+    rest(.8); g, f = win.geometry(), win.frameGeometry(); k = win.devicePixelRatio()
+    return win.screen().grabWindow(0).toImage().pixelColor(int((f.x() + f.width() * .6) * k), int((f.y() + g.y()) / 2 * k)).name(), P.C["top"]
+
+
+for key in st.pages:
+    st.open(key); shot("set-" + key, win)
+for theme in ("Light", "ESD label", "Charcoal teal", "Blueprint", "Gunmetal"):
+    st.open("look"); press(theme); a, b = bar(); ok(f"{theme}: the title bar matches", a == b, (a, b)); shot("look-" + theme, win, True)
+st.open("list"); press("List"); press("Table"); st.leave(); rest(); ok("a table of parts", P.S["view"] == "table" and len(win.cards) == 9); shot("table", win)
+win.open_settings("stock"); st.change("defmin", 50); rest(); ok("kept for the next start", json.loads(s.value("prefs"))["view"] == "table" and json.loads(s.value("prefs"))["defmin"] == 50)
+if os.name == "nt":
+    run = lambda: subprocess.run(["reg", "query", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run"], capture_output=True, text=True).stdout       # noqa: E731
+    st.open("start"); had = "PLT" in run(); press("Start with Windows"); on = wait(lambda: "PLT" in run()); rest(1); press("Start with Windows")
+    ok("starts with Windows, and not any more", not had and on and wait(lambda: "PLT" not in run()), run())
+    import settings
+    full = os.path.join(SHOTS, "copy.zip"); ok("a full copy", settings.pack(os.path.join(ROOT, "engine", "data"), full) == 9 and os.path.getsize(full) > 500)
+st.open("look"); st.normal(list(P.look.DEF)); rest(); ok("back to normal", P.C["top"] == "#252c31" and P.S["view"] == "cards"); win.close_settings()
 
 # the real update page, over https
 u, got = win.upd, []
