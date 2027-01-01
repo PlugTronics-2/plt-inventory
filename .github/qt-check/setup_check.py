@@ -93,7 +93,7 @@ def pic(h, name):
     l, t, r, b = win32gui.GetWindowRect(h); im = ImageGrab.grab((l, t, r, b), all_screens=True).convert("RGB"); im.save(f"{PICS}/{name}.png")
     if im.width > 900:
         im = im.resize((900, im.height * 900 // im.width), Image.LANCZOS)
-    f = io.BytesIO(); im.save(f, "JPEG", quality=72); s = base64.b64encode(f.getvalue()).decode()
+    f = io.BytesIO(); im.save(f, "JPEG", quality=90); s = base64.b64encode(f.getvalue()).decode()
     for i in range(0, len(s), 4000):
         print(f"PIC {name} {s[i:i + 4000]}")
     sys.stdout.flush()
@@ -165,7 +165,7 @@ for f, t in ((DESK, "desktop"), (MENU, "Start menu")):
         x = link(f); check(f"icon: {t}", x == (T + r"\PLT Inventory Qt.exe", T, T + r"\PLT Inventory Qt.exe", "PlugTronics.PLTInventory"), x)
     except Exception as e:
         check(f"icon: {t}", False, e)
-a = time.time(); press(w, 230, 483); app = wait(lambda: qt(T), 40); print(f"   the app after {time.time() - a:.1f} s"); check("the button opens the installed app", app); time.sleep(3); app = qt(T); pic(app, "5-first-start"); check("it asks for a name and a password", win32gui.GetWindowRect(app)[2] - win32gui.GetWindowRect(app)[0] > 600 if app else 0)
+a = time.time(); press(w, 230, 483); app = wait(lambda: qt(T), 40); print(f"   the app after {time.time() - a:.1f} s"); check("the button opens the installed app", app); time.sleep(2); app = qt(T); check("the app is the window in front", win32gui.GetForegroundWindow() == app, win32gui.GetWindowText(win32gui.GetForegroundWindow())); pic(app, "5-first-start"); check("it asks for a name and a password", win32gui.GetWindowRect(app)[2] - win32gui.GetWindowRect(app)[0] > 600 if app else 0)
 check("the setup ends", wait(lambda: setup.poll() is not None, 20) and setup.returncode == 0, setup.poll()); check("nothing stays in the temp folder", wait(lambda: not leftovers(), 15), leftovers())
 check("no error file", not os.path.exists(os.path.expanduser("~/plt-inventory-qt-error.txt"))); stop()
 os.startfile(DESK); check("the icon opens it too", wait(lambda: qt(T), 40)); time.sleep(1)
