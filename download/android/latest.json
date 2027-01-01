@@ -1,9 +1,9 @@
 {
- "version": "1.5",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.5.apk",
- "sha256": "6bc9aaaa9289a4eb6eaf03de3187ff81c2c482af133ec7502902edc6fba684be",
+ "version": "1.6",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.6.apk",
+ "sha256": "0301437da4946d71470e9d3232866ffb893b1cef41a0a1626204467cfbe747e9",
  "notes": [
-  "Digi-Key labels are read too: the square code on them gives the exact part number, Digi-Key number, count and your PO.",
-  "The phone shows your own logo once you set one in the PC app (needs the coming PC update)."
+  "New part window: the whole picture on top, details on a dark glass panel.",
+  "From this version on, updates stay inside the app. No browser opens any more."
  ]
 }
