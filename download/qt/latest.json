@@ -1,11 +1,10 @@
 {
- "version": "3.1",
- "url": "PLT-Inventory-Qt-3.1.zip",
- "sha256": "f9bd2ed8ea000d5a5adb76449ca2fd3270529826350d0b92c8584d72516038e7",
+ "version": "3.2",
+ "url": "PLT-Inventory-Qt-3.2.zip",
+ "sha256": "f1357e6dbc285dbbbbba21fe018149e629409212ffccbf0feab53a6561dd3141",
  "runtime": 1,
  "notes": [
-  "With your own login on a second PC the app now looks the same as on your main PC: no extra line at the top, and one inventory in the menu.",
-  "No more “this PC” and “other PC” wording. It is simply your inventory.",
-  "If the PC that holds your parts is off, a line at the top says so, with a button to open it again."
+  "Get the phone app: a code in Settings, under Phone and laptop. Point your Android phone at it to download the app.",
+  "The code for the browser page is still there, right below it."
  ]
 }
