@@ -29,9 +29,13 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           if (-not $said.StartsWith('ok ')) { throw 'the self test failed' }
           Copy-Item $engine "$t\engine\PLT-Inventory.exe"
+          New-Item -ItemType Directory "$t\two" | Out-Null; Copy-Item $engine "$t\two\PLT-Inventory.exe"
+          $env:PLT_FIND = '127.0.0.1:18090 127.0.0.1:18091'
           Start-Process "$t\engine\PLT-Inventory.exe" '--no-open --this-pc-only --port 18090'
-          foreach ($i in 1..60) { try { Invoke-RestMethod http://localhost:18090/api/state | Out-Null; break } catch { Start-Sleep -Milliseconds 500 } }
-          & $py -X faulthandler .github/qt-check/check.py $t $zip.FullName http://localhost:18090 "$env:RUNNER_TEMP\shots"
+          Start-Process "$t\two\PLT-Inventory.exe" '--no-open --this-pc-only --port 18091'
+          foreach ($port in 18090, 18091) { foreach ($i in 1..60) { try { Invoke-RestMethod "http://localhost:$port/api/state" | Out-Null; break } catch { Start-Sleep -Milliseconds 500 } } }
+          $env:PLT_FIND = ''
+          & $py -X faulthandler .github/qt-check/check.py $t $zip.FullName http://localhost:18090 http://localhost:18091 (Resolve-Path download).Path "$env:RUNNER_TEMP\shots"
       - if: always()
         uses: actions/upload-artifact@v4
         with:

@@ -1,5 +1,6 @@
-"""Updates the real app from version to version as a person does, and counts the windows that stay open.
-Usage: chain.py <folder that holds qt/python or ''> <folder with the zips> <engine address> <session cookie> <first> <last>"""
+"""Updates the real app and the real PLT-Inventory.exe with one press, as a person does, counts the windows that stay open,
+and then starts the newest version on a PC that never had it.
+Usage: chain.py <folder that holds qt/python or ''> <folder with the zips> <folder with the engines> <first app> <last app> <first engine> <last engine>"""
 import hashlib
 import http.server
 import json
@@ -10,9 +11,11 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.request
 import zipfile
 
-ROOT, ZIPS, URL, COOKIE, FIRST, LAST = sys.argv[1:7]
+ONLY_NEW = "--new" in sys.argv and bool(sys.argv.remove("--new") or 1)
+ROOT, ZIPS, ENGINES, FIRST, LAST, EFIRST, ELAST = sys.argv[1:8]
 WIN = os.name == "nt"
 T = tempfile.mkdtemp(prefix="plt chain "); APP = os.path.join(T, "qt", "app"); WEB = os.path.join(T, "web"); os.makedirs(APP); os.makedirs(WEB)
 if WIN:
@@ -91,29 +94,57 @@ def do(**k):
     os.replace(DRIVE + ".tmp", DRIVE)
 
 
+
+
+def api(method, path, body=None):
+    global COOKIE
+    rq = urllib.request.Request(URL + path, method=method, data=None if body is None else json.dumps(body).encode(), headers={"Cookie": COOKIE, "Content-Type": "application/json"})
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(rq, timeout=20) as r:
+        COOKIE = (r.headers["Set-Cookie"] or COOKIE).split(";")[0]
+        return json.loads(r.read() or b"null")
+
+
+def up(seconds=30):
+    end = time.time() + seconds
+    while time.time() < end:
+        try:
+            return api("GET", "/api/state")
+        except OSError:
+            time.sleep(.3)
+    return {}
+
+
+# the engine of before, with parts, that will be offered the newest one
+COOKIE, URL = "", "http://localhost:18120"; ED = os.path.join(T, "engine"); EXE = os.path.join(ED, "PLT-Inventory.exe"); os.makedirs(ED)
+file = f"PLT-Inventory-{ELAST}.exe"; shutil.copy(os.path.join(ENGINES, f"PLT-Inventory-{EFIRST}.exe"), EXE); shutil.copy(os.path.join(ENGINES, file), WEB)
+with open(os.path.join(WEB, "engine.json"), "w") as f:
+    json.dump({"version": ELAST, "url": file, "sha256": hashlib.sha256(open(os.path.join(WEB, file), "rb").read()).hexdigest(), "notes": "What is new"}, f)
+eng = subprocess.Popen([EXE, "--no-open", "--this-pc-only", "--port", "18120"], env={**os.environ, "PLT_UPDATE_INSECURE": "1"}, cwd=ED); up()
+api("POST", "/api/setup", {"password": "windows-check"}); api("PUT", "/api/parts/one", {"name": "RES-10K", "cat": "Resistors", "qty": 120, "min": 5, "hist": []})
+api("POST", "/api/update", {"action": "source", "url": f"http://127.0.0.1:{srv.server_port}/engine.json"})
 env = {**os.environ, "PLT_DRIVE": DRIVE, "PLT_URL": URL, "PLT_QT_UPDATES": f"http://127.0.0.1:{srv.server_port}/latest.json"}
 os.environ.update(env)
 if not WIN:
     env["XDG_CONFIG_HOME"] = os.environ["XDG_CONFIG_HOME"] = T + "/cfg"; os.makedirs(T + "/cfg")
 sys.path[:0] = [os.path.join(ROOT, "qt", "python", "Lib", "site-packages")] if WIN else []
 from PySide6.QtCore import QSettings                                 # noqa: E402
-s = QSettings("PlugTronics", "PLT Inventory Qt"); s.clear(); s.setValue("session", COOKIE); s.sync()
+s = QSettings("PlugTronics", "PLT Inventory Qt"); s.clear(); s.setValue("session", COOKIE.split("=", 1)[1]); s.sync()
 zipfile.ZipFile(os.path.join(ZIPS, f"PLT-Inventory-Qt-{FIRST}.zip")).extractall(APP)
 do()
-try:
+
+
+def updates():
+    global bad
     subprocess.Popen([PY, "-I", os.path.join(APP, "plt_qt.py")], env=env, cwd=T)
     a = opened(FIRST); ok(f"{FIRST} is open", a and only(a), alive())
-    steps = ["2.5", LAST] if FIRST == "2.4" and LAST != "2.5" else [LAST]
-    was = FIRST
-    for v in steps:
-        offer(v); do(**{"do": "update", "from": was}); b = opened(v)
-        good = bool(b) and only(b)
-        if was in ("2.4", "2.5") and (not WIN or v in ("2.4", "2.5")):
-            print("    known fault:", was, "stays open next to", v, "->", not good, sorted(alive()))
-        else:
-            ok(f"{was} to {v}: one window, the new one", good, (b, alive()))
-        was = v
-    if was not in ("2.4", "2.5"):
+    offer(LAST); do(**{"do": "update", "from": FIRST}); b = opened(LAST); ok(f"{FIRST} to {LAST}: one window, the new one", bool(b) and only(b), (b, alive())); was = LAST
+    st = up(); ok(f"the same press brought PLT-Inventory.exe {ELAST}", st.get("version") == ELAST or api("GET", "/api/update").get("version") == ELAST, st)
+    p = api("GET", "/api/parts")["parts"]; ok("the parts and the sign-in are as they were", list(p) == ["one"] and p["one"]["qty"] == 120, p)
+    end = time.time() + 12
+    while time.time() < end and not any(t == "gave a name" for _, t in log()):
+        time.sleep(.5)
+    time.sleep(1); ok("asks for the owner's name once", sum(t == "gave a name" for _, t in log()) == 1 and api("GET", "/api/me")["owner"] == "Bench", log())
+    if was:                                          # and back
         back = open(os.path.join(T, "qt", "app.old", "version.txt")).read().strip(); n = sum(t == "open " + back for _, t in log())
         mine = opened(was); do(**{"do": "back", "from": was}); c = opened(back, n + 1)
         end = time.time() + 12
@@ -125,9 +156,44 @@ try:
     while time.time() < end and int(last) in alive():
         time.sleep(.5)
     ok(f"the X closes {v} after the update", int(last) in left and int(last) not in alive(), (left, alive()))
+    api("POST", "/api/quit")
+
+
+def new_pc():
+    global T, APP, PY, DRIVE, URL, COOKIE
+    # a PC that never had it: the folder from the full zip, with PLT-Inventory.exe beside the starter
+    had = T; T = tempfile.mkdtemp(prefix="plt chain new "); APP = os.path.join(T, "qt", "app"); zipfile.ZipFile(os.path.join(ZIPS, f"PLT-Inventory-Qt-{LAST}.zip")).extractall(APP)
+    if WIN:
+        shutil.copytree(os.path.join(had, "qt", "python"), os.path.join(T, "qt", "python")); PY = os.path.join(T, "qt", "python", "pythonw.exe")
+    shutil.copy(os.path.join(ENGINES, file), os.path.join(T, "PLT-Inventory.exe")); s.clear(); s.sync(); DRIVE = os.path.join(T, "do.json"); do(); env["PLT_DRIVE"] = DRIVE; del env["PLT_URL"]
+    if not WIN:
+        env["HOME"] = T + "/home"; os.makedirs(T + "/home/Documents")
+    subprocess.Popen([PY, "-I", os.path.join(APP, "plt_qt.py")], env=env, cwd=T); c = opened(LAST, seconds=60); ok("first start on a new PC", bool(c) and only(c), (log(), alive()))
+    there = next((t[8:] for _, t in log() if t.startswith("welcome ")), ""); ok("its parts are in the folder that was chosen", bool(there) and os.path.isfile(os.path.join(there, "parts.json")), (there, log()))
+    s.sync(); URL, COOKIE = "http://localhost:8090", "plt_session=" + (s.value("session") or ""); m = api("GET", "/api/me"); ok("signed in as the owner", m.get("owner") == "Bench" and m.get("version") == ELAST, m)
+    if WIN:
+        api("POST", "/api/account", {"action": "startup", "startup": False})
+    do(**{"do": "close", "from": LAST}); end = time.time() + 12
+    while time.time() < end and c in alive():
+        time.sleep(.5)
+    ok("and closes", c not in alive()); api("POST", "/api/quit"); time.sleep(1.5)
+    do(); subprocess.Popen([PY, "-I", os.path.join(APP, "plt_qt.py")], env=env, cwd=T); c = opened(LAST, 2); ok("the second start goes straight to it, also when it is empty", bool(c) and only(c), (log(), alive()))
+    do(**{"do": "close", "from": LAST}); end = time.time() + 12
+    while time.time() < end and c in alive():
+        time.sleep(.5)
+    api("POST", "/api/quit")
+    if there and there.endswith("Bench's parts"):
+        shutil.rmtree(there, ignore_errors=True)
+
+
+try:
+    if not ONLY_NEW:
+        updates()
+    new_pc()
 finally:
     for p in alive():
         subprocess.run(["taskkill", "/F", "/PID", str(p)] if WIN else ["kill", "-9", str(p)], capture_output=True)
+    eng.kill()
 crash = os.path.join(os.path.expanduser("~"), "plt-inventory-qt-error.txt")
 ok("no error file", not os.path.exists(crash), open(crash).read() if os.path.exists(crash) else "")
 for p, t in log():

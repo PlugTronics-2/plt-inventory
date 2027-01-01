@@ -1,5 +1,6 @@
-"""Runs the Qt app on real Windows with made-up parts: every window, printing to PDF, the update page and whole updates (chain.py).
-Usage: check.py <folder that holds qt> <update zip> <engine address> <pictures folder>"""
+"""Runs the Qt app on real Windows with made-up parts: every window, printing to PDF, the update page a second PC with its
+own inventory to be a guest in, and a whole update (chain.py).
+Usage: check.py <folder that holds qt> <update zip> <engine address> <address of the second engine> <folder with the engines> <pictures folder>"""
 import glob
 import json
 import os
@@ -8,7 +9,7 @@ import sys
 import time
 import urllib.request
 
-ROOT, ZIP, URL, SHOTS = sys.argv[1:5]
+ROOT, ZIP, URL, URL2, ENGINES, SHOTS = sys.argv[1:7]
 APP = os.path.join(ROOT, "qt", "app")
 os.makedirs(SHOTS, exist_ok=True)
 bad = 0
@@ -20,16 +21,19 @@ def ok(name, good, more=""):
     print("ok    " if good else "FAILED", name, "" if good else more, flush=True)
 
 
-def api(method, path, body=None):
-    global cookie
-    r = urllib.request.urlopen(urllib.request.Request(URL + path, method=method, data=None if body is None else json.dumps(body).encode(),
-                                                      headers={"Cookie": cookie}))
-    cookie = (r.headers["Set-Cookie"] or cookie).split(";")[0]
+cookies = {URL: "", URL2: ""}
+
+
+def api(method, path, body=None, at=URL):
+    r = urllib.request.urlopen(urllib.request.Request(at + path, method=method, data=None if body is None else json.dumps(body).encode(),
+                                                      headers={"Cookie": cookies[at]}))
+    cookies[at] = (r.headers["Set-Cookie"] or cookies[at]).split(";")[0]
     return json.loads(r.read() or b"null")
 
 
-cookie = ""
-api("POST", "/api/setup", {"password": "windows-check"})
+api("POST", "/api/setup", {"name": "Bench", "password": "windows-check"}); cookie = cookies[URL]
+api("POST", "/api/setup", {"name": "Attic", "password": "windows-check"}, URL2)
+api("PUT", "/api/parts/far", {"name": "FAR-AWAY", "cat": "Resistors", "qty": 30, "price": 2, "hist": []}, URL2)
 now = int(time.time() * 1000)
 for i, (n, c, v, p, q) in enumerate((("RES-10K", "Resistors", "10k ohm 1%", "0805", 120), ("RES-4K7", "Resistors", "4.7k ohm 1%", "0603", 60), ("CAP-100N", "Capacitors", "100nF 50V", "0603", 85),
                                      ("CAP-10U", "Capacitors", "10uF 25V", "0805", 4), ("LOGIC-NAND", "ICs", "2-input NAND", "SOT-23-5", 20), ("REG-3V3", "Voltage regulators", "3.3V LDO", "SOIC-8", 0),
@@ -123,6 +127,25 @@ if os.name == "nt":
     full = os.path.join(SHOTS, "copy.zip"); ok("a full copy", settings.pack(os.path.join(ROOT, "engine", "data"), full) == 9 and os.path.getsize(full) > 500)
 st.open("look"); st.normal(list(P.look.DEF)); rest(); ok("back to normal", P.C["top"] == "#252c31" and P.S["view"] == "cards"); win.close_settings()
 
+# a guest on another PC, over the encrypted line of Windows itself
+import people                                                         # noqa: E402
+ok("the owner is known", wait(lambda: eng.know() or rest(.3) or eng.who() == "Bench"), eng.me); win.set_rights()
+code = api("POST", "/api/guests", {"action": "add", "name": "Bench", "may": {"out": True, "max": 10}}, URL2)["code"]
+for w, name in ((people.AddGuest(win), "add-guest"), (people.YourName(win), "your-name"), (people.Welcome(eng, False), "welcome")):
+    w.show(); shot(name, w); w.close()
+con = people.Connect(win); con.show(); ok("finds the other PC", wait(lambda: con.at and con.hits[0]["owner"] == "Attic", 40), con.hits)
+con.code.setText(code); con.pw.setText("guest-pass"); shot("connect", con); con.join()
+ok("the other inventory opens", wait(lambda: eng.away and list(eng.parts) == ["far"] and "Connected" in win.livel.text(), 30), (con.err.text(), win.livel.text())); shot("guest", win)
+ok("as a guest with limits", win.band.isVisible() and not win.addb.isVisible() and "price" not in eng.parts["far"])
+win.step("far", -1); ok("takes one out there", wait(lambda: api("GET", "/api/parts/far", at=URL2)["qty"] == 29)); h = api("GET", "/api/parts/far", at=URL2)["hist"][0]; ok("under the own name", h["by"] == "Bench", h)
+api("POST", "/api/parts/far/adjust", {"delta": 5}, URL2); ok("sees a change there live", wait(lambda: eng.parts["far"]["qty"] == 34))
+d = win.places()[0]; win.visit({**d, "fp": "0" * 64}); ok("another PC in its place is refused", wait(lambda: "Another PC answers" in win.toastl.text()), win.toastl.text())
+win.go_home(); ok("and back home", wait(lambda: not eng.away and len(eng.parts) == 9 and "Live" in win.livel.text()), win.livel.text())
+win.open_settings("people"); ok("the people page", wait(lambda: st.guests is not None)); shot("people", win); st.open("folder"); ok("the folder page", wait(lambda: st.folders)); rest(); shot("folder", win)
+new = os.path.join(ROOT, "Van stock"); people.folder(st, {"action": "make", "name": "Van stock", "dir": new, "with": "zero"})
+ok("makes a new inventory and opens it", wait(lambda: len(eng.parts) == 9 and not any(p["qty"] for p in eng.parts.values())) and os.path.isfile(os.path.join(new, "parts.json")), win.toastl.text()); shot("folder-new", win)
+rest(1); people.folder(st, {"action": "open", "dir": os.path.join(ROOT, "engine", "data")}); ok("and back to the first one", wait(lambda: eng.parts.get("demo0", {}).get("qty") == 118), win.toastl.text()); win.close_settings()
+
 # the real update page, over https
 u, got = win.upd, []
 u.check(lambda: got.append(1)); wait(lambda: got, 60)
@@ -143,7 +166,8 @@ if os.name == "nt":
 crash = os.path.join(os.path.expanduser("~"), "plt-inventory-qt-error.txt")
 ok("no errors", not errors and not os.path.exists(crash), (errors, open(crash).read() if os.path.exists(crash) else ""))
 # whole updates with the real program, pressed by its own buttons: every old window has to go
+newest = max((os.path.basename(x)[14:-4] for x in glob.glob(os.path.join(ENGINES, "PLT-Inventory-*.exe"))), key=lambda v: [int(n) for n in v.split(".")])
 here = os.path.dirname(os.path.abspath(__file__)); want = os.path.basename(ZIP).rsplit("-", 1)[1][:-4]; sys.stdout.flush()
-done = subprocess.run([sys.executable, os.path.join(here, "chain.py"), ROOT, os.path.dirname(os.path.abspath(ZIP)), URL, cookie.split("=", 1)[1], "2.4", want]); ok("the whole chain of updates", done.returncode == 0)
+done = subprocess.run([sys.executable, os.path.join(here, "chain.py"), ROOT, os.path.dirname(os.path.abspath(ZIP)), ENGINES, "2.5.1", want, "1.8", newest]); ok("the whole update, and a first start", done.returncode == 0)
 print("pictures:", [os.path.basename(x) for x in glob.glob(SHOTS + "/*")], "\n", "FAILED" if bad else "all good", flush=True)
 P.leave(int(bad > 0))

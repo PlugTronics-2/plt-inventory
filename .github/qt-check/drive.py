@@ -19,9 +19,14 @@ def watch():
     from PySide6.QtWidgets import QApplication, QPushButton
     while not (QApplication.instance() and hasattr(QApplication.instance(), "boot")):
         time.sleep(.1)
-    app, seen, done = QApplication.instance(), [], []
+    app, seen, done, done2 = QApplication.instance(), [], [], []
 
     def look():
+        for w in app.topLevelWidgets():
+            if type(w).__name__ == "YourName" and w.isVisible() and "name" not in done2:
+                done2.append("name"); w.name.setText("Bench"); w.go(); tell("gave a name")
+            if type(w).__name__ == "Welcome" and w.isVisible() and "welcome" not in done2 and "Looking" not in w.sub["this"]:
+                done2.append("welcome"); w.name.setText("Bench"); [e.setText("bench-pass") for e in w.pw]; w.choose("new"); tell("welcome " + w.path.text()); w.start(); QTimer.singleShot(4000, w, lambda: tell("it says " + w.err.text()))
         win = getattr(app.boot, "win", None)
         if not win or not win.isVisible():
             return
