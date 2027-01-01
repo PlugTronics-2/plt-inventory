@@ -214,7 +214,7 @@ def main():
             js_.dump({"version": "99.0", 'url': 'http://10.0.2.2:8091/new.apk', 'sha256': hl.sha256(open(apk, 'rb').read()).hexdigest(), 'notes': ['A made-up update.']}, open(os.path.join(d, 'latest.json'), 'w'))
             front()
             adb('shell', 'am', 'start', '-n', PKG + '/.MainActivity', '-e', 'updatetest', 'http://10.0.2.2:8091/latest.json')
-            u = find(exact('Update'), 20)
+            u = find(lambda n: n['t'].lower() == 'update', 20)
             ok('the app offers the update', u is not None and find(has('Version 99.0 is ready'), 3) is not None, texts())
             if u:
                 tap(u); r = ''
