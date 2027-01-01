@@ -1,14 +1,10 @@
 {
- "version": "2.7",
- "url": "PLT-Inventory-Qt-2.7.zip",
- "sha256": "3f10583cb637f93a8cb080d11351ec7509353ffabac756428f983a9fc78e02f9",
+ "version": "2.8",
+ "url": "PLT-Inventory-Qt-2.8.zip",
+ "sha256": "c4946f6524e6481045a92273cabc6e067ae28a9cb79b1cde3f593ecae060bb97",
  "runtime": 1,
  "notes": [
-  "Send a request: a guest can ask for something new, or say what is broken, with a picture of the screen.",
-  "When the other PC is off the request waits, and goes by itself later.",
-  "The Requests page at the top: read them, answer, and choose planned, building, done or not now.",
-  "Copy for Claude: one press copies everything people asked for.",
-  "My requests shows how far yours are and what the answer is.",
-  "The main page fits in a narrower window."
+  "A proper installer for a new PC: one file, one press, with an icon on the desktop and in the Start menu.",
+  "The Windows list of apps shows PLT Inventory, and can take it off. Your parts always stay."
  ]
 }
