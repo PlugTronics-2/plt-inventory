@@ -186,6 +186,24 @@ def main():
             adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.5)
         except Exception as e:
             ok('a label photo is read on the phone and fills a new part', False, repr(e))
+        # a label with only a square 2D code, like Digi-Key prints: made here with made-up numbers
+        try:
+            from ppf.datamatrix import DataMatrix
+            from PIL import Image, ImageDraw
+            m = DataMatrix('[)>\x1e06\x1dP99-ZZDKPART120RLCT-ND\x1d1PZZDKPART120RL\x1dKPO_TEST_0202\x1d1K60000001\x1d10K70000001\x1d11K1\x1d4LTW\x1dQ10\x1d11ZPICK').matrix
+            n = len(m); mod = 9; q = mod * 3; code = Image.new('L', (n * mod + 2 * q,) * 2, 255); dr = ImageDraw.Draw(code)
+            for y, row in enumerate(m):
+                for x, v in enumerate(row):
+                    if v: dr.rectangle([q + x * mod, q + y * mod, q + (x + 1) * mod - 1, q + (y + 1) * mod - 1], fill=0)
+            sheet = Image.new('RGB', (1500, 2000), 'white'); sheet.paste(code, (150, 300)); ImageDraw.Draw(sheet).text((150, 1200), 'RES SMD 120 OHM 1% 1/4W 1206   QTY 10', fill='black')
+            big = Image.new('RGB', (3000, 4000), (40, 40, 40)); big.paste(sheet.rotate(4, expand=True, fillcolor=(40, 40, 40)), (600, 900)); big.save(os.path.join(d, 'square.jpg'), quality=85)
+            front()
+            adb('shell', 'am', 'start', '-n', PKG + '/.MainActivity', '-e', 'labeltest', 'http://10.0.2.2:8091/square.jpg')
+            got = find(has('Nothing saved yet'), 40) is not None and find(has('ZZDKPART120RL'), 10) is not None
+            ok('a label with only a square code is read on the phone', got and find(has('10, How many'), 5) is not None and find(has('Digi-Key'), 3) is not None, texts()); pic('8-square')
+            adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.5)
+        except Exception as e:
+            ok('a label with only a square code is read on the phone', False, repr(e))
         more = find(exact('More'), 5)
         if more:
             tap(more); ok('More page shows the PC and the version', find(has('10.0.2.2:8090'), 10) is not None and find(has('Version '), 3) is not None, texts()); pic('6-more')
