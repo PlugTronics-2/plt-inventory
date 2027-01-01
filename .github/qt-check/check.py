@@ -126,6 +126,11 @@ if os.name == "nt":
     import settings
     full = os.path.join(SHOTS, "copy.zip"); ok("a full copy", settings.pack(os.path.join(ROOT, "engine", "data"), full) == 9 and os.path.getsize(full) > 500)
 st.open("look"); st.normal(list(P.look.DEF)); rest(); ok("back to normal", P.C["top"] == "#252c31" and P.S["view"] == "cards"); win.close_settings()
+# an own logo: taken from a file, kept in the engine, drawn by Windows, and back again (app 3.3, engine 1.12)
+win.open_settings("look"); lg = os.path.join(os.environ.get("TEMP", SHOTS), "plt-check-logo.svg"); open(lg, "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100"><rect x="5" y="5" width="90" height="90" rx="12" fill="#2f9e5b"/><text x="110" y="66" font-family="Segoe UI, Arial" font-size="46" font-weight="700" fill="#ffffff">BENCH</text></svg>')
+plain = win.logo.pixmap().toImage(); st.set_logo(lg); ok("an own logo", wait(lambda: P.S["logo"] and win.logo.pixmap().toImage() != plain), [x.text() for x in st.findChildren(P.QLabel, "err")]); rest(); shot("logo", win)
+ok("the logo is kept in the engine", urllib.request.urlopen(URL + "/api/logo").read().decode() == P.S["logo"] and len(api("GET", "/api/state")["logo"]) == 12)
+st.send_logo(""); ok("back to Plug Tronics", wait(lambda: not P.S["logo"]) and win.logo.pixmap().toImage() == plain); win.close_settings()
 
 # a guest on another PC, over the encrypted line of Windows itself
 import people                                                         # noqa: E402
