@@ -143,7 +143,14 @@ ok("the new version opened its window", bool(said), said); print("    window:", 
 rest(3); app.primaryScreen().grabWindow(0).save(os.path.join(SHOTS, "after-update.png"))
 if os.name == "nt":
     subprocess.run(["taskkill", "/F", "/PID", said.split()[0]], capture_output=True)
+    q = subprocess.Popen([os.path.join(ROOT, "qt", "python", "pythonw.exe"), "-I", os.path.join(APP, "plt_qt.py")]); rest(8)
+    subprocess.run(["taskkill", "/PID", str(q.pid)], capture_output=True)            # asks it to close, as the cross in the corner does
+    try:
+        code = q.wait(20)
+    except subprocess.TimeoutExpired:
+        code = "it did not close"; q.kill()
+    ok("starts and closes normally", code == 0, code)
 crash = os.path.join(os.path.expanduser("~"), "plt-inventory-qt-error.txt")
 ok("no errors", not errors and not os.path.exists(crash), (errors, open(crash).read() if os.path.exists(crash) else ""))
 print("pictures:", [os.path.basename(x) for x in glob.glob(SHOTS + "/*")], "\n", "FAILED" if bad else "all good", flush=True)
-os._exit(bad > 0)
+P.leave(int(bad > 0))
