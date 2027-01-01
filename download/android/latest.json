@@ -1,8 +1,8 @@
 {
- "version": "1.0",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.0.apk",
- "sha256": "e0b1f30ac155b36b7b895753fe42550fd0520320578aee4ea5b17a5db313bfc6",
+ "version": "1.0.1",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.0.1.apk",
+ "sha256": "2750b8b2ebd5603cac61d89e9d593cb14e1eae6be025b47460faf1e213a6aad4",
  "notes": [
-  "The first PLT Inventory app for Android."
+  "If Android stops drawing the screen, the app starts it afresh instead of closing."
  ]
 }
