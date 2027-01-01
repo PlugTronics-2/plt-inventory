@@ -1,10 +1,10 @@
 {
- "version": "1.3",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.3.apk",
- "sha256": "8f6d11dc6f42a856db8767cd937de267999fe7c6b2cc19276fa8f417c2109c04",
+ "version": "1.4",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.4.apk",
+ "sha256": "bad35638a29e200ca6770d47db161a6b94d9e689b6925a94b6e4d54cf0ca3d94",
  "notes": [
-  "Add a part has a new, clean look: the value in big type, thin lines instead of boxes, Save at the bottom.",
-  "The Label button at the top right fills it in from a label photo.",
-  "Edit part has the same look."
+  "Digi-Key labels are read too: the square code on them gives the exact part number, Digi-Key number, count and your PO.",
+  "The square code is found anywhere in the photo, at any angle.",
+  "The button is now called “Add from a label photo”."
  ]
 }
