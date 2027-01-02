@@ -144,7 +144,7 @@ ok("the parts folder itself is refused", refused)
 qc = api("GET", "/api/parts/demo0")["qty"]; st.copies_do({"action": "set", "dir": usb, "on": True}); zf = os.path.join(usb, f"PLT-Inventory-copy-{datetime.date.today()}.zip")
 ok("a copy in another place", wait(lambda: os.path.isfile(zf) and not st.busy) and zipfile.ZipFile(zf).testzip() is None and len(json.loads(zipfile.ZipFile(zf).read("data/parts.json"))) == 9, os.listdir(usb))
 ok("nothing else is left there, and it is an ordinary folder", os.listdir(usb) == [os.path.basename(zf)] and st.cp["kind"] == "folder" and st.cp["there"] and not st.cp["err"], (os.listdir(usb), st.cp))
-rest(); ok("the page says safe in 2 places", any("safe in 2 places" in x.text() for x in st.findChildren(P.QLabel) if x.isVisible()), [x.text() for x in st.findChildren(P.QLabel) if x.isVisible()][:6]); shot("backups", win)
+had_exe = eng.exe; eng.exe = os.path.join(ROOT, "engine", "PLT-Inventory.exe"); st.again(); rest(); ok("the page says safe in 2 places", any("safe in 2 places" in x.text() for x in st.findChildren(P.QLabel) if x.isVisible()), [x.text() for x in st.findChildren(P.QLabel) if x.isVisible()][:6]); shot("backups", win); eng.exe = had_exe
 api("POST", "/api/parts/demo0/adjust", {"delta": -20}); st.copies_do({"action": "back", "name": os.path.basename(zf)})
 ok("put back", wait(lambda: not st.busy and api("GET", "/api/parts")["parts"]["demo0"]["qty"] == qc) and len(glob.glob(os.path.join(ROOT, "engine", "data", "backups", "before-put-back-*.zip"))) == 1)
 ok("the app shows the parts of the copy", wait(lambda: eng.parts.get("demo0", {}).get("qty") == qc), eng.parts.get("demo0"))
