@@ -1,12 +1,11 @@
 {
- "version": "1.13",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.13.apk",
- "sha256": "747934ff7d9063265c4805660ef5b272d6a8f05366f8791b40f480ad238563ef",
+ "version": "1.14",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.14.apk",
+ "sha256": "9b8d9c82ff618f1857f62f2c6e42386f5a519398b757cb0e1fc1fa5d1eae5635",
  "notes": [
-  "The icon now matches leadless chips: packages such as WFDFPN8 2x3mm, DFN, WSON and small QFN get a DFN icon instead of SOIC-8.",
-  "Five new icons: DFN-6, DFN-8, DFN-10, MSOP-8 and TSSOP-16.",
-  "Scanning a label of a part you already have now says so clearly: ALREADY IN YOUR INVENTORY, with its ID, bin and count, and a button to put the packet in.",
-  "Add a part shows an orange line when the name is one you already have.",
-  "From 1.11: label scans fill the Supplier link and Datasheet link, and parts show their item ID."
+  "New: Support. Under More, write to the maker of the app: something is broken, a question, or an idea. You can add a photo.",
+  "The answer comes back into the app. An orange dot on More shows when there is a new answer.",
+  "Without internet the request waits on the phone and goes by itself later.",
+  "It is the same Support as in the PC app from version 3.12."
  ]
 }
