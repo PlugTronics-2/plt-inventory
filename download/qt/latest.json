@@ -1,11 +1,13 @@
 {
- "version": "3.7",
- "url": "PLT-Inventory-Qt-3.7.zip",
- "sha256": "f02032ba0724492a3735989a4ef47aefbe94a4d9550dfe3b8e7596163a6b209d",
+ "version": "3.8",
+ "url": "PLT-Inventory-Qt-3.8.zip",
+ "sha256": "dffce7fb3bbd1b2702713ce7d07a20329b7fd9ed4a69b52c4d001e2138e2e524",
  "runtime": 1,
  "notes": [
-  "The icon now matches leadless chips: packages such as WFDFPN8 2x3mm, DFN, WSON, USON and small QFN get a DFN icon instead of SOIC-8.",
-  "The pin count is read from the package name (DFN8, 8-SOIC, QFN-32 5x5mm), and a size like 2x3mm is no longer taken for it.",
-  "Five new icons: DFN-6, DFN-8, DFN-10, MSOP-8 and TSSOP-16. 87 icons to choose from."
+  "Orders now reads the invoice PDF that Mouser emails you (Invoice - Credit Card Receipt), not only the Detailed Order Receipt from the website.",
+  "Drop the invoice on an order you already have: nothing is added twice. The order gets the day it was shipped, the courier and the tracking number.",
+  "Track parcel: a new button in the order that opens the courier's page for your parcel (FedEx, UPS, DHL).",
+  "Backorders: a line Mouser holds back shows in red as Backordered. Add all to stock then adds only what was in the parcel.",
+  "Digi-Key orders: drop the order PDF from Digi-Key the same way. Prices in US dollars show as US$ and are not copied to the part."
  ]
 }
