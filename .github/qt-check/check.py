@@ -125,10 +125,11 @@ ok("the line shows it", all(c.code.text() == eng.parts[i]["code"] for i, c in wi
 _im = P.QImage(600, 300, P.QImage.Format_RGB32); _im.fill(0xffffffff); _p = P.QPainter(_im); P.paint_label(_p, 12, 0, 0, (50, 25), next(iter(eng.parts.values())), "", dict(code=True, val=True, pkg=True, bin=True), False); _p.end()
 ok("the label prints it", any(_im.pixelColor(x, 40).lightness() < 80 for x in range(20, 300)))
 import art
-ok("the 3D icons are in", len(art.names()) == 99 and all(k in art.names() for k in art.BY_NAME.values()), len(art.names()))
+ok("the 3D icons are in", len(art.names()) == 104 and all(k in art.names() for k in art.BY_NAME.values()), len(art.names()))
 win.open_settings("list"); press("No tile"); pm = P.drawn({"pkg": "SOIC-8", "cat": "ICs"}, 64).toImage(); ok("an icon with no tile", P.S["tile"] == "none" and pm.pixelColor(32, 2).alpha() == 0 and pm.pixelColor(32, 30).alpha() == 255)
 press("Grey tile"); ok("an icon on a grey tile", P.drawn({"pkg": "SOIC-8", "cat": "ICs"}, 64).toImage().pixelColor(32, 2).alpha() == 255); shot("set-list-tile", win)
-press("Light tile"); ok("an icon on the light tile", P.drawn({"pkg": "0805", "cat": "Resistors"}, 64).toImage().pixelColor(32, 2).name() == art.BG)
+press("Light tile"); ok("a leadless chip gets its own icon", art.key_for({"pkg": "WFDFPN8 2x3mm", "cat": "ICs"}) == "dfn-8")
+ok("an icon on the light tile", P.drawn({"pkg": "0805", "cat": "Resistors"}, 64).toImage().pixelColor(32, 2).name() == art.BG)
 win.open_settings("stock"); st.change("defmin", 50); rest(); ok("kept for the next start", json.loads(s.value("prefs"))["view"] == "table" and json.loads(s.value("prefs"))["defmin"] == 50)
 if os.name == "nt":
     run = lambda: subprocess.run(["reg", "query", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run"], capture_output=True, text=True).stdout       # noqa: E731
