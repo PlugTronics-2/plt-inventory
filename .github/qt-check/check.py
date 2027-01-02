@@ -132,6 +132,27 @@ plain = win.logo.pixmap().toImage(); st.set_logo(lg); ok("an own logo", wait(lam
 ok("the logo is kept in the engine", urllib.request.urlopen(URL + "/api/logo").read().decode() == P.S["logo"] and len(api("GET", "/api/state")["logo"]) == 12)
 st.send_logo(""); ok("back to Plug Tronics", wait(lambda: not P.S["logo"]) and win.logo.pixmap().toImage() == plain); win.close_settings()
 
+# copies in another place (app 3.4, engine 1.13): a folder with a space in its name, the zip, and putting it back
+import datetime, shutil, urllib.error, zipfile                       # noqa: E402
+usb = os.path.join(os.environ.get("TEMP", SHOTS), "PLT check stick"); shutil.rmtree(usb, ignore_errors=True); os.makedirs(usb)
+win.open_settings("backup"); ok("the engine tells about copies", wait(lambda: st.cp and "list" in st.cp), st.cp)
+try:
+    api("POST", "/api/copies", {"action": "set", "dir": os.path.join(ROOT, "engine", "data"), "on": True}); refused = False
+except urllib.error.HTTPError as e:
+    refused = e.code == 400
+ok("the parts folder itself is refused", refused)
+qc = api("GET", "/api/parts/demo0")["qty"]; st.copies_do({"action": "set", "dir": usb, "on": True}); zf = os.path.join(usb, f"PLT-Inventory-copy-{datetime.date.today()}.zip")
+ok("a copy in another place", wait(lambda: os.path.isfile(zf) and not st.busy) and zipfile.ZipFile(zf).testzip() is None and len(json.loads(zipfile.ZipFile(zf).read("data/parts.json"))) == 9, os.listdir(usb))
+ok("nothing else is left there, and it is an ordinary folder", os.listdir(usb) == [os.path.basename(zf)] and st.cp["kind"] == "folder" and st.cp["there"] and not st.cp["err"], (os.listdir(usb), st.cp))
+rest(); ok("the page says safe in 2 places", any("safe in 2 places" in x.text() for x in st.findChildren(P.QLabel) if x.isVisible()), [x.text() for x in st.findChildren(P.QLabel) if x.isVisible()][:6]); shot("backups", win)
+api("POST", "/api/parts/demo0/adjust", {"delta": -20}); st.copies_do({"action": "back", "name": os.path.basename(zf)})
+ok("put back", wait(lambda: not st.busy and api("GET", "/api/parts")["parts"]["demo0"]["qty"] == qc) and len(glob.glob(os.path.join(ROOT, "engine", "data", "backups", "before-put-back-*.zip"))) == 1)
+ok("the app shows the parts of the copy", wait(lambda: eng.parts.get("demo0", {}).get("qty") == qc), eng.parts.get("demo0"))
+os.rename(usb, usb + " away"); ok("a stick that is pulled out is noticed", wait(lambda: st.ask_copies() or rest(.5) or (st.cp["there"] is False), 20), st.cp)
+os.rename(usb + " away", usb); st.copies_do({"action": "set", "dir": "", "on": False}); ok("switched off again", wait(lambda: not st.busy and st.cp["dir"] == ""), st.cp); win.close_settings()
+late = {**st.cp, "dir": usb, "on": True, "last": int(time.time()) - 9 * 86400, "kind": "usb", "there": False}; win.copies = late; win.set_rights(); rest()
+ok("the line that says a copy is late", win.band.isVisible() and "9 days" in win.bandt.text(), win.bandt.text()); shot("late", win); win.copies = None; win.set_rights()
+
 # a guest on another PC, over the encrypted line of Windows itself
 import people                                                         # noqa: E402
 ok("the owner is known", wait(lambda: eng.know() or rest(.3) or eng.who() == "Bench"), eng.me); win.set_rights()
