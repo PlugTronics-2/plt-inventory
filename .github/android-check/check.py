@@ -109,6 +109,7 @@ def main():
         else: adb('shell', 'input', 'keyevent', '66')
         ok('signs in and lists the parts', find(has('AAA-TEST-RES-10K'), 40) is not None, texts()); pic('2-list')
         ok('all three parts show', all(find(has(x), 5) for x in ('BBB-TEST-MCU', 'CCC-TEST-SCREW')))
+        front()
         plus = find(exact('Put one in'), 10)
         ok('plus button', plus is not None, texts())
         if plus:

@@ -1,9 +1,9 @@
 {
- "version": "1.8",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.8.apk",
- "sha256": "0f99d374f5e4654f51a219b703582852a6736b57fc1fd01290f6274fd8a74a39",
+ "version": "1.9",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.9.apk",
+ "sha256": "54fe92470fd367cef2b5b4aa8411ac218e78db4c934ec1a5a4e3b52ea3636e91",
  "notes": [
-  "New: Remove background. Open a part with a photo and tap Remove background.",
-  "It runs on the phone itself. Put background back brings the original photo back."
+  "Add a part now has Take photo and Choose picture, so a new part gets its picture straight away.",
+  "New: Remove background, on the Add a part screen and on a part's photo. It runs on the phone itself."
  ]
 }
