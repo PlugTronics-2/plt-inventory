@@ -1,11 +1,10 @@
 {
- "version": "1.15",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.15.apk",
- "sha256": "b6f5d9f559285cbc166e22bfda8da1720d93da6800c44d2c30e887081b90afdc",
+ "version": "1.16",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.16.apk",
+ "sha256": "edda78d3a166829534da7bb50c7725ec70e22990a616b93111d75a3621f0ca70",
  "notes": [
-  "A cleaner main screen: no more boxes around every part, just the picture, the name, the bin and the count.",
-  "The − and + on each line are now soft round buttons.",
-  "The ID and what is on the way are in the part window. Tap a part to see them. Search still finds a part by its ID.",
-  "Add a part is now the round orange + at the bottom right. A green dot at the top shows the app is live."
+  "The phone's top bar (clock) and bottom bar (buttons) now take the colour of the screen that is showing.",
+  "In the part window they go dark, or take the tone of the part's photo, so nothing white sticks out.",
+  "From 1.15: a cleaner main screen without boxes, with round − and + buttons."
  ]
 }
