@@ -1,9 +1,9 @@
 {
- "version": "1.6",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.6.apk",
- "sha256": "0301437da4946d71470e9d3232866ffb893b1cef41a0a1626204467cfbe747e9",
+ "version": "1.7",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.7.apk",
+ "sha256": "372882a846ef89c90e72c9204946c1ef57f5e0aedcc24c7efe63d0153dd32a4c",
  "notes": [
-  "New part window: the whole picture on top, details on a dark glass panel.",
-  "From this version on, updates stay inside the app. No browser opens any more."
+  "The sign-in screen now says whose inventory it is.",
+  "New button there: Not your PC? Choose another."
  ]
 }
