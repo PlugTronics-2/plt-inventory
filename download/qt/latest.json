@@ -1,13 +1,10 @@
 {
- "version": "3.12",
- "url": "PLT-Inventory-Qt-3.12.zip",
- "sha256": "3ef00e6e92f18e628c72662bbd3f5926884165bf3d0c556f84a5efbc76c9e22b",
+ "version": "3.13",
+ "url": "PLT-Inventory-Qt-3.13.zip",
+ "sha256": "0f44842bad2db02b8bf6cdc0bdfce7404535f42b8e08eea9f001bf998b780a72",
  "runtime": 1,
  "notes": [
-  "New: Support. The Support button in the menu opens a chat with the maker of the app. Say what is broken, ask a question or send an idea, and the answer comes back in the same window.",
-  "It works from any house, over the internet. Without internet your message waits and goes by itself later.",
-  "A picture of your screen can go along, and pictures can be sent in the chat.",
-  "The button is always called Support. It shows a number when there is an answer you have not read.",
-  "This replaces the old Requests button. Requests that guests sent before are still there, under Older requests in the Support window."
+  "Copy for Claude in the Support window now hands over the pictures too: after the text, one more button copies the pictures so a second Ctrl + V puts them in.",
+  "Each picture is named after the number and title of its request, and Show in a folder opens them as files."
  ]
 }
