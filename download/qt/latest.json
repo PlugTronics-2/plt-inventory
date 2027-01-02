@@ -1,13 +1,13 @@
 {
- "version": "3.4",
- "url": "PLT-Inventory-Qt-3.4.zip",
- "sha256": "b825ea888bf9c9c2a82bb081ebb254a5276eed4171ecd5b48093716de5f8d57e",
+ "version": "3.5",
+ "url": "PLT-Inventory-Qt-3.5.zip",
+ "sha256": "2c9fad3678f14bad771f6436d3e5187bd729c5a994cecb49b9328c0cbd58a423",
  "runtime": 1,
  "notes": [
-  "Copies by themselves: Settings > Backups. Choose a folder on a USB stick or in a cloud folder, and a full copy goes there every day.",
-  "One look tells you if your parts are safe in 2 places, with a calendar of the last 14 days.",
-  "Put back: get your parts back from any copy. What you have now is saved first.",
-  "A line at the top tells you when the other place has had no copy for 7 days.",
-  "Your parts themselves stay on this PC. The other place only gets zip files."
+  "New icons: every part without a photo now shows a small 3D picture, with light, shadow and the package name printed on chips.",
+  "82 icons to choose from instead of 63. New ones: tantalum, SMD electrolytic and film caps, toroid, SOT-223, USB-A, barrel jack, SMA, box header, slide and DIP switch, buzzer, 7-segment display, Wi-Fi module, coin cell, heat sink, socket screw and more.",
+  "LEDs show their colour: a part named red, green, blue, yellow, orange, amber, white or infrared gets that LED.",
+  "Choose what is behind the icons: Settings > Parts list > Behind the icons. Light tile, grey tile or no tile.",
+  "The icons you already chose stay. Your photos are not touched."
  ]
 }
