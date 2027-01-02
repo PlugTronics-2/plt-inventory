@@ -1,14 +1,13 @@
 {
- "version": "3.11",
- "url": "PLT-Inventory-Qt-3.11.zip",
- "sha256": "b63f661e23a575b1f26d6ad8de4e1a31868dfba8520f3e3c0069b95d7f4300c7",
+ "version": "3.12",
+ "url": "PLT-Inventory-Qt-3.12.zip",
+ "sha256": "3ef00e6e92f18e628c72662bbd3f5926884165bf3d0c556f84a5efbc76c9e22b",
  "runtime": 1,
  "notes": [
-  "New part window: a menu down the left with Stock, Details, Usage, History, Orders and Label. Each line already shows its answer, such as the amount or the last PO number.",
-  "PO numbers: the Orders page of a part lists every order it came in, with supplier, PO number, date, pieces and price.",
-  "In the list and the table, a click pulls the part out like a folder, with its item ID on the spine. Click it again, or the X, to push it back.",
-  "Quick buttons take out or put in 1, 5, 10 or 25 pieces in one click, in the folder and in the window.",
-  "The Label page shows the part's QR label as it prints.",
-  "The part window is slightly see-through and has soft shadows."
+  "New: Support. The Support button in the menu opens a chat with the maker of the app. Say what is broken, ask a question or send an idea, and the answer comes back in the same window.",
+  "It works from any house, over the internet. Without internet your message waits and goes by itself later.",
+  "A picture of your screen can go along, and pictures can be sent in the chat.",
+  "The button is always called Support. It shows a number when there is an answer you have not read.",
+  "This replaces the old Requests button. Requests that guests sent before are still there, under Older requests in the Support window."
  ]
 }
