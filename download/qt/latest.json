@@ -1,11 +1,13 @@
 {
- "version": "3.3",
- "url": "PLT-Inventory-Qt-3.3.zip",
- "sha256": "0dc5f6167f64211abf7e16ad5f78776db51579dad8a206276bdaf2e5de7d2d99",
+ "version": "3.4",
+ "url": "PLT-Inventory-Qt-3.4.zip",
+ "sha256": "b825ea888bf9c9c2a82bb081ebb254a5276eed4171ecd5b48093716de5f8d57e",
  "runtime": 1,
  "notes": [
-  "Your own logo: Settings > Look > Logo. Pick an SVG file and it replaces the Plug Tronics logo at the top and where you sign in.",
-  "The logo is kept with your parts, so your other PCs show it too. The phone app follows with its next update.",
-  "Back to Plug Tronics with one press."
+  "Copies by themselves: Settings > Backups. Choose a folder on a USB stick or in a cloud folder, and a full copy goes there every day.",
+  "One look tells you if your parts are safe in 2 places, with a calendar of the last 14 days.",
+  "Put back: get your parts back from any copy. What you have now is saved first.",
+  "A line at the top tells you when the other place has had no copy for 7 days.",
+  "Your parts themselves stay on this PC. The other place only gets zip files."
  ]
 }
