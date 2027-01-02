@@ -1,10 +1,10 @@
 {
- "version": "1.10",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.10.apk",
- "sha256": "d1b0a1dbc4759b9e6c6c398ae4f8a3b3041f256d5455a93adacf61b47c5df55a",
+ "version": "1.11",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.11.apk",
+ "sha256": "55e336bcdd85470df4cb02c0fadd740ca2cc2e8e48b55054b4453da1da30a74d",
  "notes": [
-  "New icons: every part without a photo now shows a small 3D picture, the same ones as on the PC.",
-  "LEDs show their colour, and chips show their package.",
-  "Choose what is behind the icons under More: light tile, grey tile or no tile."
+  "Label scans now fill the Supplier link, also when the shop's barcode does not scan.",
+  "The Datasheet link is filled in when the maker's datasheet PDF is found (works best for TI parts).",
+  "Item ID numbers: each part shows its ID, such as R-0001, in the list and on the part, and you can search by it."
  ]
 }
