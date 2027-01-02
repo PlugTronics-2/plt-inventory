@@ -87,6 +87,16 @@ f = P.FindDialog(win); f.q.setText("9.4k"); f.show(); shot("find", f); f.close()
 for name, make in (("item", lambda: P.ItemDialog(win, "demo0")), ("edit", lambda: P.EditDialog(win, "demo2")), ("orders", lambda: P.OrdersDialog(win)), ("bom", lambda: P.BomDialog(win)),
                    ("import", lambda: P.ImportDialog(win)), ("rename", lambda: P.RenameDialog(win, "loc")), ("icons", lambda: P.IconDialog(win)), ("updates", lambda: P.UpdateDialog(win))):
     w = make(); w.show(); shot(name, w); w.close()
+it = P.ItemDialog(win, "demo0", "orders"); it.show(); rest()
+ok("part window: six menu lines, a little see-through, shadows", len(it.navs) == 6 and it.navs["orders"].isChecked() and .9 <= it.windowOpacity() < 1 and it.pic.graphicsEffect() is not None, it.windowOpacity())
+it.navs["labels"].click(); rest(); ok("part window: the label page", it.stack.currentIndex() == 5 and it.lab.pixmap().width() == 700); shot("item-label", it)
+it.navs["stock"].click(); q0 = api("GET", "/api/parts/demo0")["qty"]; it.ins[1].click(); ok("part window: quick put in 5", wait(lambda: api("GET", "/api/parts/demo0")["qty"] == q0 + 5 and it.qty.text() == str(q0 + 5))); it.outs[1].click(); wait(lambda: it.qty.text() == str(q0)); it.close()
+P.ItemDialog.last = "stock"
+P.S["view"] = "list"; win.relook(); rest(); win.open_item("demo0"); rest()
+ok("a part pulls out of the list as a folder", win.pulled == "demo0" and win.folder.isVisible() and not win.cards["demo0"].isVisible() and win.cards["demo1"].graphicsEffect() is not None); shot("folder", win)
+win.folder.ins[0].click(); ok("the folder counts", wait(lambda: win.folder.qty.text() == str(q0 + 1))); win.folder.outs[1].click(); wait(lambda: win.folder.qty.text() == str(q0))
+win.open_item("demo0"); rest(); ok("and goes back", win.pulled is None and not win.folder.isVisible() and win.cards["demo0"].isVisible() and win.cards["demo1"].graphicsEffect() is None)
+P.S["view"] = "cards"; win.relook(); rest(); ok("cards are back", wait(lambda: len(win.cards) == 9 and win.folder is None))
 lab = P.LabelDialog(win); lab.show(); wait(lambda: lab.addr.count()); shot("labels", lab)
 pdf = lab.pdf_bytes(); ok("labels as PDF", pdf.startswith(b"%PDF") and len(pdf) > 5000, len(pdf))
 open(os.path.join(SHOTS, "labels.pdf"), "wb").write(pdf)
