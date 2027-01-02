@@ -204,6 +204,35 @@ def main():
             adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.5)
         except Exception as e:
             ok('a label with only a square code is read on the phone', False, repr(e))
+        # the background of a photo is removed on the phone itself (a made-up board on a dark cloth)
+        try:
+            from PIL import Image, ImageDraw
+            import random
+            random.seed(4); im = Image.new('RGB', (750, 1000), (30, 30, 32)); dr = ImageDraw.Draw(im)
+            for _ in range(500): x, y = random.randrange(750), random.randrange(1000); dr.point((x, y), fill=(70, 70, 72))
+            board = Image.new('RGBA', (360, 300), (0, 0, 0, 0)); bd = ImageDraw.Draw(board)
+            bd.rounded_rectangle([0, 0, 359, 299], 24, fill=(30, 120, 80)); bd.rectangle([120, 90, 240, 210], fill=(25, 25, 25)); bd.rectangle([30, 30, 80, 60], fill=(230, 230, 220)); bd.ellipse([300, 240, 340, 280], fill=(200, 180, 90))
+            board = board.rotate(25, expand=True); im.paste(board, (180, 330), board)
+            def uri(i, q=80):
+                b = io.BytesIO(); i.save(b, 'JPEG', quality=q); return 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode()
+            api('PUT', '/api/photos/test1', {'img': uri(im), 'updatedAt': now + 5}); th = im.crop((0, 125, 750, 875)).resize((144, 144))
+            api('PATCH', '/api/parts/test1', {'thumb': uri(th), 'drawn': False, 'icon': None, 'updatedAt': now + 5})
+            before = api('GET', '/api/photos/test1')['img']
+            front(); tab = find(exact('Parts'), 5)
+            if tab: tap(tab)
+            row = find(has('BBB-TEST-MCU'), 15)
+            if row: tap(row)
+            cutb = find(exact('Remove background'), 20)
+            ok('a part with a photo offers Remove background', cutb is not None, texts())
+            if cutb:
+                tap(cutb); done = find(exact('Put background back'), 120) is not None; pic('10-background')
+                after = api('GET', '/api/photos/test1')['img']
+                res = Image.open(io.BytesIO(base64.b64decode(after.split(',')[1]))).convert('RGB'); w, h = res.size
+                cor = [res.getpixel(p) for p in ((2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3))]; mid = res.getpixel((w // 2, h // 2))
+                ok('the phone removes the background and saves the photo on the PC', done and after != before and all(min(c) > 235 for c in cor) and max(mid) < 120 and w < 700, [done, (w, h), cor, mid, texts()])
+            adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.5)
+        except Exception as e:
+            ok('the phone removes the background and saves the photo on the PC', False, repr(e))
         more = find(exact('More'), 5)
         if more:
             tap(more); ok('More page shows the PC and the version', find(has('10.0.2.2:8090'), 10) is not None and find(has('Version '), 3) is not None, texts()); pic('6-more')
