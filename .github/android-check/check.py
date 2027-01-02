@@ -242,6 +242,13 @@ def main():
             ok('More has the three tiles behind the icons', grey is not None and find(exact('Light tile'), 2) is not None and find(exact('No tile'), 2) is not None, texts())
             if grey:
                 tap(grey); parts_ = find(exact('Parts'), 5); tap(parts_); time.sleep(1.5); pic('6-icons-grey'); tap(find(exact('More'), 5)); tap(find(exact('Light tile'), 5)); pic('6-more-light')
+            # Support: the window opens on a new request. Nothing is sent, so the real inbox gets no test chats.
+            op = find(exact('Open'), 5)
+            ok('More has Write to Support', op is not None and find(exact('Write to Support'), 2) is not None, texts())
+            if op:
+                tap(op); ok('Support opens on a new request', find(exact('Send to Support'), 8) is not None and find(exact('Something is broken'), 2) is not None, texts()); pic('6-support')
+                adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); time.sleep(1.5)
+                ok('Back closes Support', find(exact('Write to Support'), 5) is not None and find(exact('Send to Support'), 1) is None, texts())
         # the update: the app fetches the new file itself and hands it to Android's installer, no browser in between
         try:
             import hashlib as hl, json as js_
