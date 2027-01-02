@@ -1,13 +1,14 @@
 {
- "version": "3.5",
- "url": "PLT-Inventory-Qt-3.5.zip",
- "sha256": "2c9fad3678f14bad771f6436d3e5187bd729c5a994cecb49b9328c0cbd58a423",
+ "version": "3.6",
+ "url": "PLT-Inventory-Qt-3.6.zip",
+ "sha256": "9c06b75d9bb8ba561ba8282a5f0a3f455efcc31a9aa49acaa7c9a125be217baa",
  "runtime": 1,
  "notes": [
-  "New icons: every part without a photo now shows a small 3D picture, with light, shadow and the package name printed on chips.",
-  "82 icons to choose from instead of 63. New ones: tantalum, SMD electrolytic and film caps, toroid, SOT-223, USB-A, barrel jack, SMA, box header, slide and DIP switch, buzzer, 7-segment display, Wi-Fi module, coin cell, heat sink, socket screw and more.",
-  "LEDs show their colour: a part named red, green, blue, yellow, orange, amber, white or infrared gets that LED.",
-  "Choose what is behind the icons: Settings > Parts list > Behind the icons. Light tile, grey tile or no tile.",
-  "The icons you already chose stay. Your photos are not touched."
+  "Item ID numbers: every part gets its own ID, such as R-0001 for a resistor, C-0001 for a capacitor, D-0001 for a diode. The letter is the one used on circuit diagrams.",
+  "Your parts get their IDs by themselves, oldest first. A new part gets the next free number. An ID is never used twice.",
+  "The ID is printed big on the QR bin label. Print labels has a new Item ID button to leave it off.",
+  "Search by ID, and sort the parts by ID.",
+  "Change an ID by hand in Edit part, if you want your own numbers.",
+  "Needs PLT-Inventory.exe 1.14, which this update brings along."
  ]
 }
