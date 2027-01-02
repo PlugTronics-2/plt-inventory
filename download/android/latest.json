@@ -1,11 +1,11 @@
 {
- "version": "1.14",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.14.apk",
- "sha256": "9b8d9c82ff618f1857f62f2c6e42386f5a519398b757cb0e1fc1fa5d1eae5635",
+ "version": "1.15",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.15.apk",
+ "sha256": "b6f5d9f559285cbc166e22bfda8da1720d93da6800c44d2c30e887081b90afdc",
  "notes": [
-  "New: Support. Under More, write to the maker of the app: something is broken, a question, or an idea. You can add a photo.",
-  "The answer comes back into the app. An orange dot on More shows when there is a new answer.",
-  "Without internet the request waits on the phone and goes by itself later.",
-  "It is the same Support as in the PC app from version 3.12."
+  "A cleaner main screen: no more boxes around every part, just the picture, the name, the bin and the count.",
+  "The − and + on each line are now soft round buttons.",
+  "The ID and what is on the way are in the part window. Tap a part to see them. Search still finds a part by its ID.",
+  "Add a part is now the round orange + at the bottom right. A green dot at the top shows the app is live."
  ]
 }
