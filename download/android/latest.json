@@ -1,9 +1,9 @@
 {
- "version": "1.7",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.7.apk",
- "sha256": "372882a846ef89c90e72c9204946c1ef57f5e0aedcc24c7efe63d0153dd32a4c",
+ "version": "1.8",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.8.apk",
+ "sha256": "0f99d374f5e4654f51a219b703582852a6736b57fc1fd01290f6274fd8a74a39",
  "notes": [
-  "The sign-in screen now says whose inventory it is.",
-  "New button there: Not your PC? Choose another."
+  "New: Remove background. Open a part with a photo and tap Remove background.",
+  "It runs on the phone itself. Put background back brings the original photo back."
  ]
 }

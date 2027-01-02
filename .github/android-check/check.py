@@ -116,6 +116,7 @@ def main():
             d = api('GET', '/api/parts')['parts']['test0']
             ok('a tap on + reaches the PC', d['qty'] == 41 and d['hist'][0].get('by') == 'Phone', [d['qty'], d['hist'][:1]])
         api('POST', '/api/parts/test1/adjust', {'delta': 120, 'by': 'PC'})
+        front()
         ok('a change on the PC shows on the phone', find(exact('123'), 15) is not None, texts())
         # closed and opened again
         adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); time.sleep(2)
