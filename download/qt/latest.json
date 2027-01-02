@@ -1,11 +1,13 @@
 {
- "version": "3.9.1",
- "url": "PLT-Inventory-Qt-3.9.1.zip",
- "sha256": "7e5c5bbc66892212ef19ab928cff2d135d72b629d9c63e65b6001567897f36aa",
+ "version": "3.10",
+ "url": "PLT-Inventory-Qt-3.10.zip",
+ "sha256": "7fefbe5bef420167bf4c88654876580422c02f9b2567241498a167a3b28e9fb9",
  "runtime": 1,
  "notes": [
-  "Two Mouser invoices with the same Purchase Order No. but different parts are now two orders. Before, the second one was mixed into the first.",
-  "An invoice only joins an order when its parts belong to that order and were not shipped yet, such as the second parcel of a backorder.",
-  "Every order now shows its invoice number, so you can tell two orders with the same number apart."
+  "New main screen: a menu at the left with Parts, Orders, BOM check, Value finder, Labels, Import / Export, Requests and Settings, always in the same place.",
+  "Your parts now start near the top of the window, so more of them fit on the screen.",
+  "The numbers are buttons: press Low stock, Out of stock or On the way to see those parts. Press it again to see everything.",
+  "Filters are small drop-downs above the parts: Stock, Category, Bin, Package and Favourites. Rename is at the bottom of each list.",
+  "Switch between cards, list and table with three small buttons at the right, without opening Settings."
  ]
 }
