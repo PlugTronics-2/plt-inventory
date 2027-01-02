@@ -1,10 +1,10 @@
 {
- "version": "1.11",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.11.apk",
- "sha256": "55e336bcdd85470df4cb02c0fadd740ca2cc2e8e48b55054b4453da1da30a74d",
+ "version": "1.12",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.12.apk",
+ "sha256": "f7c9bd63f7aa57a9a4d6e00a411fbde89e6e22a42750760081d7a0dbc0234fbe",
  "notes": [
-  "Label scans now fill the Supplier link, also when the shop's barcode does not scan.",
-  "The Datasheet link is filled in when the maker's datasheet PDF is found (works best for TI parts).",
-  "Item ID numbers: each part shows its ID, such as R-0001, in the list and on the part, and you can search by it."
+  "Scanning a label of a part you already have now says so clearly: ALREADY IN YOUR INVENTORY, with its ID, bin and count, and a button to put the packet in.",
+  "Add a part shows an orange line when the name is one you already have.",
+  "From 1.11: label scans fill the Supplier link and Datasheet link, and parts show their item ID."
  ]
 }
