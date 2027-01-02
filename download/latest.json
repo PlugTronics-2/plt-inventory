@@ -1,6 +1,6 @@
 {
- "version": "1.13",
- "url": "PLT-Inventory-1.13.exe",
- "sha256": "4102de8d762b0e7d2935f72de0a02f0b754c738f28658846dcccb20d79a60906",
- "notes": "Makes a full copy of your inventory by itself in a folder you choose, such as a USB stick or a cloud folder, and can put a copy back. Set it in the PLT Inventory Qt app under Settings, Backups."
+ "version": "1.14",
+ "url": "PLT-Inventory-1.14.exe",
+ "sha256": "a3a6242e00cc333add96ce6575ae3c3b8b56f377a76a3716d7bb8cc8e0e0447c",
+ "notes": "Item ID numbers: every part gets its own ID, such as R-0001 for a resistor and C-0001 for a capacitor. Your parts get theirs by themselves. The PLT Inventory Qt app 3.6 and the phone app show them and print them on the QR labels."
 }
