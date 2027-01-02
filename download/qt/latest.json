@@ -1,10 +1,11 @@
 {
- "version": "3.8.1",
- "url": "PLT-Inventory-Qt-3.8.1.zip",
- "sha256": "de034fe43a219174598eacdde732639b8bcb72a65993878200153cd72bf47607",
+ "version": "3.9",
+ "url": "PLT-Inventory-Qt-3.9.zip",
+ "sha256": "2b242d6b22e02276181d273bb202b9c67b0155e9f7d0536d537c8ae3c5a15919",
  "runtime": 1,
  "notes": [
-  "Orders now also reads the older Mouser invoices (2024 and before), which are printed in a different way.",
-  "Tested with a 29 line invoice from May 2024: every line, the totals, DHL and the tracking number are read."
+  "Many order PDFs at once: in Orders, press Add order from PDF and pick several files, or drop them all on the window together.",
+  "They are read one after another. A list at the top then tells you what each PDF did: added, already here, shipping added, or not readable.",
+  "The same PDF twice is never added twice, also inside one batch. A receipt and the invoice of the same order end up as one order."
  ]
 }
