@@ -48,7 +48,7 @@ sys.path.insert(0, APP)
 import plt_app as P                                                   # noqa: E402
 from PySide6.QtCore import QSettings                                 # noqa: E402
 from PySide6.QtPrintSupport import QPrinter, QPrinterInfo            # noqa: E402
-from PySide6.QtWidgets import QAbstractButton, QApplication          # noqa: E402
+from PySide6.QtWidgets import QAbstractButton, QApplication, QPushButton  # noqa: E402
 
 ok("the compiled app is what runs", P.__file__.endswith("plt_app.pyc"), P.__file__)
 errors = []
@@ -201,11 +201,15 @@ import asks                                                           # noqa: E4
 win.asks.add(dict(to=d["id"], title="Bigger buttons", text="So they work with gloves on.", kind="chg", help=2), win.grab().toImage())
 ok("a request goes to the other PC", wait(lambda: not win.asks.out) and "Sent to Attic" in win.toastl.text(), (win.asks.out, win.toastl.text()))
 q = api("GET", "/api/requests", at=URL2)["requests"]; ok("with its picture", len(q) == 1 and q[0]["pic"] == "jpg" and q[0]["by"] == "Bench", q); print("    kept in", asks.store(), os.listdir(asks.store()))
-api("POST", "/api/requests/" + q[0]["id"], {"status": "plan", "answer": "In the next version."}, URL2); win.asks.fetch(d["id"]); ok("the answer comes back", wait(lambda: win.reqb.text() == "Requests  1 answer"), win.reqb.text())
+api("POST", "/api/requests/" + q[0]["id"], {"status": "plan", "answer": "In the next version."}, URL2); win.asks.fetch(d["id"]); ok("the answer comes back", wait(lambda: len(win.asks.news()) == 1), win.asks.news())
 for w, name in ((asks.Ask(win, win.grab().toImage()), "request"), (asks.Mine(win), "my-requests")):
     w.show(); shot(name, w); w.close()
-win.asks.add(dict(to="", title="Remember the last bin", text="", kind="new", help=3), win.grab().toImage()); ok("one of my own", wait(lambda: win.reqb.text() == "Requests  1 new"), win.reqb.text())
-win.open_asks(); ok("the page with its picture", wait(lambda: win.inpage.cur in win.inpage.pics)); shot("requests", win); win.close_settings()
+win.asks.add(dict(to="", title="Remember the last bin", text="", kind="new", help=3), win.grab().toImage()); ok("one of my own", wait(lambda: win.asks.fresh() == 1), win.asks.inbox)
+win.open_old_asks(); ok("the page with its picture", wait(lambda: win.inpage.cur in win.inpage.pics)); shot("requests", win); win.close_settings()
+# Support (app 3.12): one button with one name, and its window. Nothing is sent from here: the inbox is the maker's real one
+import support                                                        # noqa: E402
+ok("the button is called Support", win.reqb.text() == "Support", win.reqb.text())
+dk = support.Desk(win, win.grab().toImage()); dk.show(); ok("the Support window opens on a new chat", wait(lambda: dk.cur is None and any(b.text().startswith("Send to") and b.isVisible() for b in dk.findChildren(QPushButton))), [b.text() for b in dk.findChildren(QPushButton)]); shot("support", dk); dk.done(0)
 # the owner of the other PC signs in here with the own name and password, no code (app 3.0)
 os.environ["PLT_FIND"] = " ".join(u.split("//")[1].replace("localhost", "127.0.0.1") for u in (URL, URL2)); q0 = api("GET", "/api/parts/far", at=URL2)["qty"]
 own = people.OwnLogin(win); own.show(); ok("own login: finds the other PC, not this one", wait(lambda: [f["owner"] for f in own.own.hits] == ["Attic"], 40), own.own.hits)
