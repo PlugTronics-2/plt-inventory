@@ -1,11 +1,11 @@
 {
- "version": "3.9",
- "url": "PLT-Inventory-Qt-3.9.zip",
- "sha256": "2b242d6b22e02276181d273bb202b9c67b0155e9f7d0536d537c8ae3c5a15919",
+ "version": "3.9.1",
+ "url": "PLT-Inventory-Qt-3.9.1.zip",
+ "sha256": "7e5c5bbc66892212ef19ab928cff2d135d72b629d9c63e65b6001567897f36aa",
  "runtime": 1,
  "notes": [
-  "Many order PDFs at once: in Orders, press Add order from PDF and pick several files, or drop them all on the window together.",
-  "They are read one after another. A list at the top then tells you what each PDF did: added, already here, shipping added, or not readable.",
-  "The same PDF twice is never added twice, also inside one batch. A receipt and the invoice of the same order end up as one order."
+  "Two Mouser invoices with the same Purchase Order No. but different parts are now two orders. Before, the second one was mixed into the first.",
+  "An invoice only joins an order when its parts belong to that order and were not shipped yet, such as the second parcel of a backorder.",
+  "Every order now shows its invoice number, so you can tell two orders with the same number apart."
  ]
 }
