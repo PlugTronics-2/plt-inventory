@@ -118,6 +118,12 @@ for key in st.pages:
 for theme in ("Light", "ESD label", "Charcoal teal", "Blueprint", "Gunmetal"):
     st.open("look"); press(theme); a, b = bar(); ok(f"{theme}: the title bar matches", a == b, (a, b)); shot("look-" + theme, win, True)
 st.open("list"); press("List"); press("Table"); st.leave(); rest(); ok("a table of parts", P.S["view"] == "table" and len(win.cards) == 9); shot("table", win)
+# item IDs (app 3.6, engine 1.14): given by the engine, shown on the line, printed on the label
+import re
+ok("every part has an item ID", all(re.fullmatch(r"[A-Z]{1,3}-\d{4}", p.get("code") or "") for p in eng.parts.values()) and len({p["code"] for p in eng.parts.values()}) == len(eng.parts), [p.get("code") for p in eng.parts.values()])
+ok("the line shows it", all(c.code.text() == eng.parts[i]["code"] for i, c in win.cards.items()))
+_im = P.QImage(600, 300, P.QImage.Format_RGB32); _im.fill(0xffffffff); _p = P.QPainter(_im); P.paint_label(_p, 12, 0, 0, (50, 25), next(iter(eng.parts.values())), "", dict(code=True, val=True, pkg=True, bin=True), False); _p.end()
+ok("the label prints it", any(_im.pixelColor(x, 40).lightness() < 80 for x in range(20, 300)))
 import art
 ok("the 3D icons are in", len(art.names()) == 99 and all(k in art.names() for k in art.BY_NAME.values()), len(art.names()))
 win.open_settings("list"); press("No tile"); pm = P.drawn({"pkg": "SOIC-8", "cat": "ICs"}, 64).toImage(); ok("an icon with no tile", P.S["tile"] == "none" and pm.pixelColor(32, 2).alpha() == 0 and pm.pixelColor(32, 30).alpha() == 255)
