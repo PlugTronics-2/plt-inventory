@@ -1,9 +1,10 @@
 {
- "version": "1.9",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.9.apk",
- "sha256": "54fe92470fd367cef2b5b4aa8411ac218e78db4c934ec1a5a4e3b52ea3636e91",
+ "version": "1.10",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.10.apk",
+ "sha256": "d1b0a1dbc4759b9e6c6c398ae4f8a3b3041f256d5455a93adacf61b47c5df55a",
  "notes": [
-  "Add a part now has Take photo and Choose picture, so a new part gets its picture straight away.",
-  "New: Remove background, on the Add a part screen and on a part's photo. It runs on the phone itself."
+  "New icons: every part without a photo now shows a small 3D picture, the same ones as on the PC.",
+  "LEDs show their colour, and chips show their package.",
+  "Choose what is behind the icons under More: light tile, grey tile or no tile."
  ]
 }
