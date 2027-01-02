@@ -1,14 +1,11 @@
 {
- "version": "3.6",
- "url": "PLT-Inventory-Qt-3.6.zip",
- "sha256": "9c06b75d9bb8ba561ba8282a5f0a3f455efcc31a9aa49acaa7c9a125be217baa",
+ "version": "3.7",
+ "url": "PLT-Inventory-Qt-3.7.zip",
+ "sha256": "f02032ba0724492a3735989a4ef47aefbe94a4d9550dfe3b8e7596163a6b209d",
  "runtime": 1,
  "notes": [
-  "Item ID numbers: every part gets its own ID, such as R-0001 for a resistor, C-0001 for a capacitor, D-0001 for a diode. The letter is the one used on circuit diagrams.",
-  "Your parts get their IDs by themselves, oldest first. A new part gets the next free number. An ID is never used twice.",
-  "The ID is printed big on the QR bin label. Print labels has a new Item ID button to leave it off.",
-  "Search by ID, and sort the parts by ID.",
-  "Change an ID by hand in Edit part, if you want your own numbers.",
-  "Needs PLT-Inventory.exe 1.14, which this update brings along."
+  "The icon now matches leadless chips: packages such as WFDFPN8 2x3mm, DFN, WSON, USON and small QFN get a DFN icon instead of SOIC-8.",
+  "The pin count is read from the package name (DFN8, 8-SOIC, QFN-32 5x5mm), and a size like 2x3mm is no longer taken for it.",
+  "Five new icons: DFN-6, DFN-8, DFN-10, MSOP-8 and TSSOP-16. 87 icons to choose from."
  ]
 }

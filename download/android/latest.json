@@ -1,8 +1,10 @@
 {
- "version": "1.12",
- "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.12.apk",
- "sha256": "f7c9bd63f7aa57a9a4d6e00a411fbde89e6e22a42750760081d7a0dbc0234fbe",
+ "version": "1.13",
+ "url": "https://raw.githubusercontent.com/PlugTronics-2/plt-inventory/main/download/android/PLT-Inventory-Android-1.13.apk",
+ "sha256": "747934ff7d9063265c4805660ef5b272d6a8f05366f8791b40f480ad238563ef",
  "notes": [
+  "The icon now matches leadless chips: packages such as WFDFPN8 2x3mm, DFN, WSON and small QFN get a DFN icon instead of SOIC-8.",
+  "Five new icons: DFN-6, DFN-8, DFN-10, MSOP-8 and TSSOP-16.",
   "Scanning a label of a part you already have now says so clearly: ALREADY IN YOUR INVENTORY, with its ID, bin and count, and a button to put the packet in.",
   "Add a part shows an orange line when the name is one you already have.",
   "From 1.11: label scans fill the Supplier link and Datasheet link, and parts show their item ID."
